@@ -3,6 +3,86 @@
   "message": "Published blog posts retrieved successfully (LOCAL_VAULT_FALLBACK)",
   "data": [
     {
+      "id": "cm_md_001",
+      "title": "I Turned an Old Android Phone Into a One-Tap Control Deck for My Linux + Windows Desk (Part 1): The Setup",
+      "slug": "turn-an-old-android-phone-into-a-control-deck-for-a-linux-windows-desk",
+      "thumbnail": "/images/blog/mobile-deck-part-1.png",
+      "content": "I had a perfectly stupid desk problem.\n\nOne monitor. Two computers. One keyboard and mouse. An Android phone lying face-up next to the keyboard, doing absolutely nothing useful except charging and judging me.\n\nMy Linux machine (Omarchy/Hyprland on Wayland) is where I work. My Windows machine is where a few unavoidable things live. They share one monitor and one input setup through Deskflow. It works — until I want to switch. Then it becomes a tiny ritual: hit the monitor input hotkey, hope focus lands on the right machine, wiggle the mouse, swear softly, repeat.\n\nI wanted the boring version of sci-fi: pick up the phone, tap one button, and have the whole desk switch sides.\n\nNo cloud relay. No mystery app account. No \"works when our server is in a good mood.\" Just USB, local agents, and a setup I can rebuild from a script.\n\n> **This is a two-part build.** Part 1 lays the foundation: the architecture, the invisible reverse tether, the phone control panel, and the keyboard/mouse bridge. [Part 2 is where the whole desk actually switches with one tap →](/blog/turn-an-old-android-phone-into-a-control-deck-for-a-linux-windows-desk-part-2)\n\n## The end result\n\nThe phone is now a little desk control deck.\n\n- Tap **Switch Monitor/OS** on the phone.\n- The monitor flips HDMI input via DDC/CI.\n- Deskflow focus moves to the matching machine.\n- Clipboard sharing works between Linux and Windows.\n- When the phone is plugged in over USB, gnirehtet reverse-tether starts automatically. When it unplugs, it stops.\n\nIt feels way more expensive than it is. The satisfying part is not that it's clever — it's that the friction just disappears.\n\n## The cast\n\n| Piece | Role |\n|---|---|\n| Linux: `linux-pc` (Omarchy/Hyprland, Wayland) | Deskflow server, PhoneBox agent, gnirehtet host, DDC/CI monitor switching |\n| Windows: `win-pc` | Deskflow client, PhoneBox agent |\n| Android phone (USB/ADB) | PhoneBox control panel; reverse-tethered over USB |\n| One monitor | HDMI input switched with DDC/CI |\n| Tailscale (optional, recommended) | Stable tailnet IPs for Deskflow across networks |\n\nThe architecture is almost offensively simple:\n\n```mermaid\nflowchart LR\n  Phone[Android phone\\nPhoneBox app] <-- USB / adb reverse --> Linux[Linux: linux-pc\\nPhoneBox agent\\nDeskflow server\\ngnirehtet]\n  Linux <-- Deskflow :24800\\nLAN or tailscale --> Win[Windows: win-pc\\nPhoneBox agent\\nDeskflow client]\n  Linux -- ddcutil VCP 60 --> Monitor[Shared monitor]\n  Win -- HDMI input --> Monitor\n```\n\nSimple is the point. Every piece here is local, replaceable, and debuggable at 2 AM.\n\n## 1. Reverse tethering that behaves itself\n\n[gnirehtet](https://github.com/Genymobile/gnirehtet) is the underrated hero here. It gives the phone internet through the Linux box over USB. No hotspot. No flaky café Wi-Fi. No \"why is my phone on mobile data?\"\n\nThe trick is making it feel invisible. I don't want to remember a command every time I plug the phone in.\n\nThe answer is a tiny systemd service plus a udev rule:\n\n- udev sees an Android ADB USB interface (`ff/42/01` or `ff/42/03`)\n- on **add** → start `gnirehtet.service`\n- on **remove** → stop `gnirehtet.service`\n\nThe service itself just runs `gnirehtet autorun`.\n\n```ini\n# /etc/systemd/system/gnirehtet.service\n[Unit]\nDescription=Gnirehtet reverse tethering (auto on Android USB connect)\nAfter=network.target\n\n[Service]\nType=simple\nEnvironment=PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/home/you/.local/opt/android-re/sdk/platform-tools\nExecStart=/usr/local/bin/gnirehtet autorun\nKillSignal=SIGINT\nTimeoutStopSec=10\nRestart=on-failure\nRestartSec=3\n```\n\n```udev\n# /etc/udev/rules.d/90-gnirehtet.rules\nACTION==\"add\",    SUBSYSTEM==\"usb\", ENV{DEVTYPE}==\"usb_device\", ENV{ID_USB_INTERFACES}==\"*:ff420?:*\", TAG+=\"systemd\", RUN+=\"/usr/bin/systemctl --no-block start gnirehtet.service\"\nACTION==\"remove\", SUBSYSTEM==\"usb\", ENV{DEVTYPE}==\"usb_device\", ENV{ID_USB_INTERFACES}==\"*:ff420?:*\", RUN+=\"/usr/bin/systemctl --no-block stop gnirehtet.service\"\n```\n\n```bash\nsudo systemctl daemon-reload\nsudo udevadm control --reload-rules\n```\n\nThe nice part: I deliberately did **not** enable the service at boot. It only lives when the phone is actually there.\n\nWhen it works, the logs look like this:\n\n```text\nRelay server started\nClient #0 connected\n```\n\nWhich is the exact amount of poetry I want from infrastructure.\n\n## 2. PhoneBox: the actual \"control deck\"\n\n[PhoneBox](https://github.com/ersinkoc/phonebox) is the part that makes the phone feel like a desk accessory instead of a random screen.\n\nIt runs an agent on your computer and an app on the phone. The phone connects over USB (adb reverse) or Wi-Fi, and you get a dashboard/control panel: stats, shortcuts, actions, the works.\n\nInstall the Linux agent with the official installer:\n\n```bash\ncurl -fsSL https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.sh | bash -s -- --yes\n```\n\nI like this installer because it verifies the checksum and GitHub attestation. For a tool that can run commands on your machine, \"random binary from somewhere\" is not the vibe.\n\nAfter install:\n\n- agent runs as a user service\n- settings live at `http://127.0.0.1:8765`\n- the Android app talks to it over USB\n\nThe first-run gotcha: if the app says **\"PC not connected\"**, the phone is usually just not trusted in PhoneBox settings yet.\n\nCheck the obvious things:\n\n```bash\nsystemctl --user status phonebox.service\ncurl -s http://127.0.0.1:8765/api/info\nadb reverse --list\n```\n\nYou want to see both tunnels alive:\n\n```text\ntcp:8765 tcp:<phone-usb-port>      # PhoneBox\nlocalabstract:gnirehtet tcp:31416  # gnirehtet\n```\n\nTwo different adb reverse tunnels, same USB cable, no drama.\n\n## 3. Deskflow: one brain, two machines\n\n[Deskflow](https://github.com/deskflow/deskflow) is the keyboard/mouse bridge. Linux is the server, Windows is the client.\n\nMy layout is dead simple: Linux on the left, Windows on the right.\n\n```text\nsection: screens\n\tlinux-pc:\n\twin-pc:\nend\n\nsection: links\n\tlinux-pc:\n\t\tright = win-pc\n\twin-pc:\n\t\tleft = linux-pc\nend\n\nsection: options\n\tclipboardSharing = true\n\tclipboardSharingSize = 4096\n\tkeystroke(control+alt+shift+F11) = switchToScreen(win-pc)\n\tkeystroke(control+alt+shift+F12) = switchToScreen(linux-pc)\nend\n```\n\nTwo details matter more than they look:\n\n1. **`clipboardSharing = true`** — because switching machines without clipboard sharing feels like carrying water in a sieve.\n2. **Hotkeys** — handy, but not the whole story (more on that in a second).\n\n### Tailscale makes the network boring\n\nLAN IPs change. Tailscale IPs don't (for practical purposes). Point the Windows Deskflow client at the Linux machine's tailnet IP/hostname, then keep the firewall tight. Deskflow listens on `24800/tcp`; PhoneBox Wi-Fi mode uses `8766/tcp` when enabled. Neither needs to be public.\n\n```bash\n# Preferred: allow Deskflow only over tailscale\nsudo ufw allow in on tailscale0 to any port 24800 proto tcp comment 'Deskflow (tailscale)'\n\n# If you really need LAN access, scope it:\n# sudo ufw allow from 192.168.1.0/24 to any port 24800 proto tcp comment 'Deskflow (LAN)'\n\nsudo ufw status verbose\n```\n\nThe rule of thumb: **`tailscale0` or a specific LAN subnet, never `0.0.0.0/0`.**\n\n## What was still missing\n\nAt this point the desk *worked*.\n\nLinux talked to Windows. The clipboard crossed over. The phone had a real control panel. Plug it in and gnirehtet quietly did its thing. On paper, the project was done.\n\nBut \"works\" is not the same as \"effortless.\"\n\nI still had to do the switching dance: change the monitor input, make sure the right machine had focus, nudge the mouse, hope Deskflow got the hint. Two machines, three little steps, zero dignity.\n\nI wanted one button. Tap — monitor flips, focus follows, work continues.\n\nThat sounds like a small feature. It turned into the most interesting part of the whole build.\n\n**[Continue to Part 2: The One-Tap Switch →](/blog/turn-an-old-android-phone-into-a-control-deck-for-a-linux-windows-desk-part-2)**\n\nIn Part 2 I wire the physical monitor switch (DDC/CI), deal with the Wayland/Deskflow focus problem, ship the slightly rude but perfectly reliable fallback, and turn the whole thing into a one-tap PhoneBox action.\n",
+      "reactions": 0,
+      "views": 0,
+      "authorId": "cmiw71udl0002u0pzwnpmencg",
+      "authorName": "Shifaul Islam",
+      "published": true,
+      "createdAt": "2026-12-22T21:35:35.000Z",
+      "updatedAt": "2026-12-24T00:00:00.000Z",
+      "tags": [
+        {
+          "id": "t-linux",
+          "name": "Linux"
+        },
+        {
+          "id": "t-android",
+          "name": "Android"
+        },
+        {
+          "id": "t-automation",
+          "name": "Automation"
+        },
+        {
+          "id": "t-deskflow",
+          "name": "Deskflow"
+        },
+        {
+          "id": "t-homelab",
+          "name": "Homelab"
+        }
+      ],
+      "_count": {
+        "tags": 5
+      },
+      "excerpt": "One monitor, two computers, one idle Android phone. Part 1 turns that phone into a real desk control deck: USB reverse tethering, PhoneBox, and Deskflow — the foundation before the one-tap switch."
+    },
+    {
+      "id": "cm_md_001_part_2",
+      "title": "I Turned an Old Android Phone Into a One-Tap Control Deck for My Linux + Windows Desk (Part 2): The One-Tap Switch",
+      "slug": "turn-an-old-android-phone-into-a-control-deck-for-a-linux-windows-desk-part-2",
+      "thumbnail": "/images/blog/mobile-deck-part-2.png",
+      "content": "*This is Part 2 of a two-part build. In [Part 1: The Setup](/blog/turn-an-old-android-phone-into-a-control-deck-for-a-linux-windows-desk), I wired an old Android phone into my desk: USB reverse tethering with gnirehtet, a PhoneBox control panel, and Deskflow sharing one keyboard and mouse between Linux and Windows.*\n\n*The pieces were in place. The desk worked. But \"worked\" still meant a little ritual every time I switched machines. This is the part where the ritual dies.*\n\n## The one-tap magic trick\n\nA good desk shortcut should not feel like operating a submarine. One tap. Monitor switches. Focus switches. Done.\n\nThe problem is that \"switch the desk\" is actually two problems wearing one trench coat.\n\n### Half 1: switch the physical monitor\n\nThe BenQ monitor exposes input select over DDC/CI (VCP code `60`) on I2C bus `0`:\n\n```bash\nddcutil -b 0 getvcp 60\n# sl=0x11 -> HDMI-1 (Linux)\n# sl=0x12 -> HDMI-2 (Windows)\n\nddcutil -b 0 setvcp 60 0x12  # go to Windows\nddcutil -b 0 setvcp 60 0x11  # go to Linux\n```\n\nYour bus/code may differ. `ddcutil detect` is the truth.\n\nThis part is beautifully boring. The monitor does exactly what it's told.\n\n### Half 2: switch the OS focus\n\nThis is where the \"just press a hotkey\" fantasy got interesting.\n\nI already had a local `Super+F8` monitor toggle. The obvious plan was: let PhoneBox trigger that hotkey, Deskflow follows, easy win.\n\nExcept it wasn't.\n\nFrom the PhoneBox/Wayland side, injecting the hotkey reliably didn't move Deskflow focus the way I wanted. The monitor could switch, but the input focus story was messier.\n\nSo the script does the pragmatic thing:\n\n- **Linux → Windows:** toggle HDMI to Windows, then move the Hyprland cursor to the right edge so Deskflow naturally crosses into `win-pc`.\n- **Windows → Linux:** toggle HDMI back to Linux, then restart Deskflow. That sounds rude, but it's the reliable way to pull focus back when Linux can't move the Windows cursor.\n\nIs the restart elegant? No.\nDoes it work every time? Yes.\nDo I care more about elegance than a button that actually works? Also no.\n\nThe core idea looks like this:\n\n```bash\n# read current input\ncurrent=$(ddcutil --brief -b 0 getvcp 60 | awk '{print $4}')\n\n# toggle input\nif [ \"$current\" = \"x11\" ]; then\n  ddcutil -b 0 setvcp 60 0x12\n  # nudge cursor to the right edge -> Deskflow moves to Windows\n  hyprctl dispatch \"hl.dsp.cursor.move({x=$((WIDTH-2)),y=$MID_Y})\"\nelse\n  ddcutil -b 0 setvcp 60 0x11\n  # restart Deskflow so focus returns to Linux\n  pkill -x deskflow-core; pkill -x deskflow; deskflow &\nfi\n```\n\nI wrapped this as `~/.local/bin/monitor-switch-toggle` and gave it a PhoneBox shortcut:\n\n```json\n{\n  \"id\": \"monitor-switch\",\n  \"label\": \"Switch Monitor/OS\",\n  \"icon\": \"🖥️\",\n  \"cmd\": \"~/.local/bin/monitor-switch-toggle\"\n}\n```\n\nThen I put the shortcut on the **Deck** page and also on the **Home** screen as a small widget, because the whole point of a control deck is not hunting for controls.\n\nOne tap. The monitor flips. The cursor lands where it should. The desk behaves like one system instead of two machines negotiating custody.\n\n## The gotchas that actually mattered\n\nThe demo version of this project is one paragraph. The real version is a handful of small lies the system tells you.\n\n### The \"PC not connected\" lie\n\nPhoneBox was running. The phone was plugged in. USB debugging was on. Everything looked fine.\n\nThe app still said not connected.\n\nThe fix was boring: trust the phone inside PhoneBox settings. After that, the agent log showed the good stuff (`adb reverse set up`, `live stream opened`) and the app came alive.\n\n### Two adb tunnels is normal\n\nI briefly worried gnirehtet and PhoneBox would fight over adb.\n\nThey don't. They just create different reverse tunnels. Seeing both in `adb reverse --list` is healthy.\n\n### Wayland hotkeys are not magic\n\nSynthetic key injection across a Wayland desktop + Deskflow is not the place for wishful thinking. If a \"clean\" shortcut solution is flaky, ship the reliable one. The desk doesn't care about your architecture diagram.\n\n### Don't make the firewall generous\n\n`24800` open to the world is not a personality trait. Use `tailscale0` or a LAN CIDR. Same goes for PhoneBox Wi-Fi mode.\n\n## Make it reproducible\n\nI wrapped the Linux side into a small setup project:\n\n```text\nmobile-deck-setup/\n  setup.sh    # idempotent Linux setup\n  BLOG.md     # the write-up\n  PROMPT.md   # copy-paste prompt for an agent\n```\n\n```bash\n./setup.sh status\n./setup.sh all          # does NOT touch firewall\nsudo ./setup.sh firewall  # optional, narrow UFW rules\n```\n\nThe script is intentionally opinionated but safe: it patches config idempotently, restarts only what it needs, and keeps firewall changes explicit.\n\nThe point of a personal automation is not that you built it once. It's that you can trust it six months later when you forget every detail.\n\n## Why this was worth doing\n\nThere are bigger homelab projects. This one is small. But it scratches a very real itch: the friction was happening dozens of times a day.\n\nThe best setups are like good UI animation — you stop noticing them because they remove a tiny annoyance so cleanly.\n\nMy old Android phone now has a job. My monitor switches with one tap. My clipboard crosses operating systems. My USB cable quietly does three jobs at once.\n\nHonestly? That's the kind of over-engineered little victory I live for.\n\n---\n\n*Missed the foundation? Start with [Part 1: The Setup](/blog/turn-an-old-android-phone-into-a-control-deck-for-a-linux-windows-desk) for the architecture, reverse tethering, PhoneBox, and Deskflow wiring.*\n",
+      "reactions": 0,
+      "views": 0,
+      "authorId": "cmiw71udl0002u0pzwnpmencg",
+      "authorName": "Shifaul Islam",
+      "published": true,
+      "createdAt": "2026-12-24T00:00:00.000Z",
+      "updatedAt": "2026-12-24T00:00:00.000Z",
+      "tags": [
+        {
+          "id": "t-linux",
+          "name": "Linux"
+        },
+        {
+          "id": "t-android",
+          "name": "Android"
+        },
+        {
+          "id": "t-automation",
+          "name": "Automation"
+        },
+        {
+          "id": "t-deskflow",
+          "name": "Deskflow"
+        },
+        {
+          "id": "t-homelab",
+          "name": "Homelab"
+        }
+      ],
+      "_count": {
+        "tags": 5
+      },
+      "excerpt": "The setup was clean. The switch was not. Part 2 wires DDC/CI monitor control, Deskflow focus, and a PhoneBox shortcut into one tap that actually works every time."
+    },
+    {
       "id": "cm_cq_001",
       "title": "The Architecture of Scale: Lessons from Building CalQuick's Commerce Engine",
       "slug": "the_architecture_of_scale_lessons_from_building_calquicks_commerce_engine",
@@ -16,11 +96,22 @@
       "createdAt": "2026-05-07T06:20:00.000Z",
       "updatedAt": "2026-05-07T06:20:00.000Z",
       "tags": [
-        { "id": "t-architecture", "name": "Architecture" },
-        { "id": "t-nextjs", "name": "Next.js" },
-        { "id": "t-commerce", "name": "Commerce" }
+        {
+          "id": "t-architecture",
+          "name": "Architecture"
+        },
+        {
+          "id": "t-nextjs",
+          "name": "Next.js"
+        },
+        {
+          "id": "t-commerce",
+          "name": "Commerce"
+        }
       ],
-      "_count": { "tags": 3 }
+      "_count": {
+        "tags": 3
+      }
     },
     {
       "id": "cm_hw_001",
@@ -36,11 +127,22 @@
       "createdAt": "2026-05-07T06:15:00.000Z",
       "updatedAt": "2026-05-07T06:15:00.000Z",
       "tags": [
-        { "id": "t-iot", "name": "IoT" },
-        { "id": "t-hardware", "name": "Hardware" },
-        { "id": "t-embedded", "name": "Embedded" }
+        {
+          "id": "t-iot",
+          "name": "IoT"
+        },
+        {
+          "id": "t-hardware",
+          "name": "Hardware"
+        },
+        {
+          "id": "t-embedded",
+          "name": "Embedded"
+        }
       ],
-      "_count": { "tags": 3 }
+      "_count": {
+        "tags": 3
+      }
     },
     {
       "id": "cm_ds_001",
@@ -56,11 +158,22 @@
       "createdAt": "2026-05-07T06:10:00.000Z",
       "updatedAt": "2026-05-07T06:10:00.000Z",
       "tags": [
-        { "id": "t-design", "name": "Design Systems" },
-        { "id": "t-uiux", "name": "UI/UX" },
-        { "id": "t-react", "name": "React" }
+        {
+          "id": "t-design",
+          "name": "Design Systems"
+        },
+        {
+          "id": "t-uiux",
+          "name": "UI/UX"
+        },
+        {
+          "id": "t-react",
+          "name": "React"
+        }
       ],
-      "_count": { "tags": 3 }
+      "_count": {
+        "tags": 3
+      }
     },
     {
       "id": "cm_iot_001",
@@ -361,7 +474,7 @@
   "pagination": {
     "page": 1,
     "limit": 10,
-    "total": 14,
+    "total": 16,
     "totalPages": 2
   }
 }

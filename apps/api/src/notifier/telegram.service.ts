@@ -8,9 +8,8 @@ import { formatVisitorLocalTime, VisitorLocation } from './visitor-location';
  *   - Contact form (shifaul.dev/contact)
  *   - Visitor-arrival pings (analytics)
  *
- * Uses the shared Circle Relay Bot (@circle_relay_bot). Contact/form leads
- * route to the shifaul.dev — Contact Leads group via
- * TELEGRAM_CHAT_ID_SHIFAUL_CONTACT (fallback: TELEGRAM_CHAT_ID).
+ * Uses the shared Circle Relay Bot (@circle_relay_bot). All notifications route
+ * to the shifaul.dev — Contact Leads group via TELEGRAM_CHAT_ID.
  *
  * Disable: leave TELEGRAM_BOT_TOKEN blank. Saves persist, sends are skipped.
  */
@@ -23,10 +22,7 @@ export class TelegramService {
 
   constructor(private readonly config: ConfigService) {
     this.botToken = this.config.get<string>('TELEGRAM_BOT_TOKEN') || null;
-    this.chatId =
-      this.config.get<string>('TELEGRAM_CHAT_ID_SHIFAUL_CONTACT') ||
-      this.config.get<string>('TELEGRAM_CHAT_ID') ||
-      null;
+    this.chatId = this.config.get<string>('TELEGRAM_CHAT_ID') || null;
     const apiBase =
       this.config.get<string>('TELEGRAM_API_BASE') || 'https://api.telegram.org';
     this.apiBase = this.botToken
@@ -37,7 +33,7 @@ export class TelegramService {
       this.logger.log('Telegram notifier initialised (Circle Relay Bot)');
     } else if (this.botToken && (!this.chatId || this.chatId === 'REPLACE_ME_AFTER_FIRST_MESSAGE')) {
       this.logger.warn(
-        'TELEGRAM_CHAT_ID_SHIFAUL_CONTACT / TELEGRAM_CHAT_ID is not set — notifications will be saved but not delivered.',
+        'TELEGRAM_CHAT_ID is not set — notifications will be saved but not delivered.',
       );
     } else {
       this.logger.warn(

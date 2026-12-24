@@ -19,7 +19,7 @@ describe('TelegramService contact delivery', () => {
     const config = {
       get: jest.fn((key: string) => {
         if (key === 'TELEGRAM_BOT_TOKEN') return '123:test-token';
-        if (key === 'TELEGRAM_CHAT_ID_SHIFAUL_CONTACT') return '-5359216655';
+        if (key === 'TELEGRAM_CHAT_ID') return '-5359216655';
         if (key === 'TELEGRAM_API_BASE') return 'https://telegram.test';
         return undefined;
       }),

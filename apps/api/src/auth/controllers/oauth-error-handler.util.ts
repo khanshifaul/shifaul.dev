@@ -2,7 +2,7 @@
 // Provides comprehensive error handling for OAuth flows
 
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
-import type { Response } from 'express';
+import type { NodeResponse } from '@nestjs/platform-node';
 import { UrlConfigService } from '../../config/url.config';
 
 export enum OAuthErrorType {
@@ -37,7 +37,7 @@ export class OAuthErrorHandler {
     error: any,
     provider: string,
     urlConfigService: UrlConfigService,
-    res: Response,
+    res: NodeResponse,
   ): void {
     const errorContext = this.analyzeOAuthError(error, provider);
     
@@ -138,7 +138,7 @@ export class OAuthErrorHandler {
   private static generateErrorRedirectUrl(
     urlConfigService: UrlConfigService,
     errorContext: OAuthErrorContext,
-    _res: Response,
+    _res: NodeResponse,
   ): string {
     // For some errors, we might want to show a different page or message
     const errorParams = {

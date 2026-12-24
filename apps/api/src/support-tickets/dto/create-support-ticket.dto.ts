@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Priority } from "prisma/generated/client";
+import { Priority } from "../../../prisma/generated/client";
 import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 /**

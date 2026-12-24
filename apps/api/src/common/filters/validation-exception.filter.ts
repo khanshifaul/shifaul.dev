@@ -5,7 +5,7 @@ import {
   ExceptionFilter,
   Logger,
 } from '@nestjs/common';
-import { Request, Response } from 'express';
+import type { NodeRequest, NodeResponse } from '@nestjs/platform-node';
 
 @Catch(BadRequestException)
 export class ValidationExceptionFilter implements ExceptionFilter {
@@ -13,8 +13,8 @@ export class ValidationExceptionFilter implements ExceptionFilter {
 
   catch(exception: BadRequestException, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
-    const response = ctx.getResponse<Response>();
-    const request = ctx.getRequest<Request>();
+    const response = ctx.getResponse<NodeResponse>();
+    const request = ctx.getRequest<NodeRequest>();
     const status = exception.getStatus();
 
     const exceptionResponse = exception.getResponse() as any;

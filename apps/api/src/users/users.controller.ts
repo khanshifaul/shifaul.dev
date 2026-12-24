@@ -12,8 +12,8 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import type { Request } from 'express';
-import { AccessTokenGuard } from 'src/common/guards/access-token.guard';
+import type { NodeRequest } from '@nestjs/platform-node';
+import { AccessTokenGuard } from '../common/guards/access-token.guard';
 import { User } from '../common/decorators/user.decorator';
 import { ImpersonationGuard } from '../common/guards/impersonation.guard';
 import { UsersService } from './users.service';
@@ -116,7 +116,7 @@ export class UsersController {
   })
   async getProfile(
     @User() user: any,
-    @Req() request: Request,
+    @Req() request: NodeRequest,
   ): Promise<ApiResponse> {
     let targetUserId: string | null = null;
 

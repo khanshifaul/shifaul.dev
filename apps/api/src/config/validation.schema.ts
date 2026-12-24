@@ -15,10 +15,12 @@ export const validationSchema = Joi.object({
   LOG_LEVEL: Joi.string()
     .valid('error', 'warn', 'info', 'debug')
     .default('info'),
+  LOG_FILE: Joi.string().valid('true', 'false').optional(),
 
   // Database Configuration
   DATABASE_URL: Joi.string().required(),
   DATABASE_CLEANING_ENABLED: Joi.string().valid('true', 'false').default('false'),
+  DATABASE_POOL_MAX: Joi.number().integer().min(1).optional(),
 
   // URLs Configuration
   FRONTEND_URL: Joi.string().uri().default('http://localhost:4173'),

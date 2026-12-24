@@ -5,7 +5,7 @@ Monorepo for shifaul.dev: a Next.js frontend and a NestJS API, deployed separate
 
 ```
 apps/
-├── api/   NestJS 11 + Prisma 7, listens on :4000, Swagger at /api/docs
+├── api/   NestJS 12 + Prisma 7 (`NodeAdapter` on node:http), local :4000, Swagger at /api/docs
 └── web/   Next.js 16 (App Router), listens on :3000
 ```
 
@@ -13,7 +13,7 @@ apps/
 
 - [Bun](https://bun.sh) 1.4+
 - PostgreSQL reachable through `DATABASE_URL` (for the API)
-- Node is not required; production and scripts run on Bun
+- Bun 1.4+ locally; Node.js 24.x runs the API on Vercel
 
 ## Install
 
@@ -63,13 +63,13 @@ bun run test:e2e        # API e2e (needs a running API/DB)
 bun run lint
 ```
 
-The API Jest suite currently fails to resolve `prisma/generated/client`; this predates the
-monorepo move (see [the migration plan](docs/plans/2026-10-24-monorepo-migration.md), §5.1).
+The API Jest suite sets `NODE_OPTIONS=--experimental-vm-modules` so Jest 30 can load NestJS 12's
+ESM-only packages.
 
 ## Deploy
 
-Render runs `apps/api`; Vercel runs `apps/web` as the project root. Commands, env
-names, and rollback steps are in [DEPLOY.md](DEPLOY.md).
+Vercel runs `apps/web` and `apps/api` as separate projects. Commands, env names, and
+rollback steps are in [DEPLOY.md](DEPLOY.md).
 
 ## Notes
 

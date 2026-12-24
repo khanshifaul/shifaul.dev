@@ -1,9 +1,9 @@
 // src/swagger/swagger.module.ts
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import type { INestApplication } from '@nestjs/common/interfaces';
+import type { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SwaggerModule as NestSwaggerModule } from '@nestjs/swagger';
-import { UrlConfigService } from 'src/config/url.config';
+import { UrlConfigService } from '../config/url.config';
 import { createSwaggerConfig, SWAGGER_CONFIG } from './swagger.config';
 
 @Injectable()

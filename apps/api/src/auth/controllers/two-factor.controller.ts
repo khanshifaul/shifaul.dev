@@ -17,9 +17,10 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import type { Request } from 'express';
+import type { NodeRequest } from '@nestjs/platform-node';
 
-import { AccessTokenGuard } from 'src/common/guards/access-token.guard';
+import { AccessTokenGuard } from '../../common/guards/access-token.guard';
+import { requestHeader } from '../../common/utils/http-header.util';
 import { Public } from '../../common/decorators/public.decorator';
 import { User } from '../../common/decorators/user.decorator';
 import { BaseController } from '../base/base.controller';
@@ -174,7 +175,7 @@ export class TwoFactorController extends BaseController {
   async enableTwoFactor(
     @User('id') userId: string,
     @Body() dto: EnableTwoFactorDto,
-    @Req() _req: Request,
+    @Req() _req: NodeRequest,
   ): Promise<ApiResponse> {
     try {
       const result = await this.twoFactorService.enableTwoFactor(
@@ -228,7 +229,7 @@ export class TwoFactorController extends BaseController {
   async disableTwoFactor(
     @User('id') userId: string,
     @Body() dto: EnableTwoFactorDto,
-    @Req() _req: Request,
+    @Req() _req: NodeRequest,
   ): Promise<ApiResponse> {
     try {
       const result = await this.twoFactorService.disableTwoFactor(
@@ -315,7 +316,7 @@ export class TwoFactorController extends BaseController {
   async generateBackupCodes(
     @User('id') userId: string,
     @Body() dto: GenerateBackupCodesDto,
-    @Req() _req: Request,
+    @Req() _req: NodeRequest,
   ): Promise<ApiResponse> {
     try {
       const result = await this.twoFactorService.generateBackupCodes(
@@ -375,7 +376,7 @@ export class TwoFactorController extends BaseController {
   async regenerateBackupCodes(
     @User('id') userId: string,
     @Body() dto: RegenerateBackupCodesDto,
-    @Req() _req: Request,
+    @Req() _req: NodeRequest,
   ): Promise<ApiResponse> {
     try {
       const result = await this.twoFactorService.regenerateBackupCodes(
@@ -489,7 +490,7 @@ export class TwoFactorController extends BaseController {
   })
   async loginWithTwoFactor(
     @Body() dto: LoginWithTwoFactorDto,
-    @Req() req: Request,
+    @Req() req: NodeRequest,
   ): Promise<ApiResponse> {
     try {
       this.logger.log(
@@ -506,7 +507,7 @@ export class TwoFactorController extends BaseController {
       const result = await this.authCoreService.loginWithTwoFactor(
         dto,
         req.ip,
-        req.get('User-Agent'),
+        requestHeader(req, 'User-Agent'),
       );
       this.logger.log(`✅ TOTP login successful`);
       return super.createSuccessResponse(
@@ -583,7 +584,7 @@ export class TwoFactorController extends BaseController {
   })
   async loginWithBackupCode(
     @Body() loginWithBackupCodeDto: LoginWithBackupCodeDto,
-    @Req() req: Request,
+    @Req() req: NodeRequest,
   ): Promise<ApiResponse> {
     try {
       const result = await this.authCoreService.loginWithBackupCode(
@@ -591,7 +592,7 @@ export class TwoFactorController extends BaseController {
         loginWithBackupCodeDto.backupCode,
         loginWithBackupCodeDto.rememberMe,
         req.ip,
-        req.get('User-Agent'),
+        requestHeader(req, 'User-Agent'),
       );
 
       return super.createSuccessResponse('Login successful with backup code', {

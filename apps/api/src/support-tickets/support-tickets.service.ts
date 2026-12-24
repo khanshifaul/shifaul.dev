@@ -1,5 +1,6 @@
 import { BadRequestException, ForbiddenException, HttpException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
-import { Priority, ReopenStatus, TicketStatus } from "prisma/generated/client";
+import { Priority, ReopenStatus, TicketStatus } from '../../prisma/generated/client';
+import type { MulterFile } from '../common/interfaces/multer-file.interface';
 import { DatabaseService } from '../database/database.service';
 import { LoggerService } from '../utils/logger/logger.service';
 import { PermissionUtils } from '../common/utils/permission.util';
@@ -43,7 +44,7 @@ export class SupportTicketsService {
      * @param files - Array of multer files
      * @returns Promise<FileMetadata[]> - Array of uploaded file metadata
      */
-    private async uploadFilesToExternalAPI(files: Express.Multer.File[]): Promise<FileMetadata[]> {
+    private async uploadFilesToExternalAPI(files: MulterFile[]): Promise<FileMetadata[]> {
         if (!this.storageService.isConfigured()) {
             this.logger.error('Cannot upload support ticket attachments: R2 storage is not configured');
             throw new ServiceUnavailableException(
@@ -78,7 +79,7 @@ export class SupportTicketsService {
         }
     }
 
-    async createTicket(userId: string, dto: CreateSupportTicketDto, files?: Express.Multer.File[]) {
+    async createTicket(userId: string, dto: CreateSupportTicketDto, files?: MulterFile[]) {
         try {
             // Upload first: a failed upload must not leave a ticket row behind.
             let fileUrls: string[] = [];
@@ -439,7 +440,7 @@ export class SupportTicketsService {
         }
     }
 
-    async createReply(ticketId: string, userId: string, dto: CreateTicketReplyDto, userRoles: string[] = [], files?: Express.Multer.File[]) {
+    async createReply(ticketId: string, userId: string, dto: CreateTicketReplyDto, userRoles: string[] = [], files?: MulterFile[]) {
         try {
             // Check if ticket exists and user has permission
             const ticket = await this.getTicketById(ticketId, userId, userRoles);

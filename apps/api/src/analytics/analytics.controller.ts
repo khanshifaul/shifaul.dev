@@ -2,7 +2,7 @@ import { Controller, Post, Body, Req } from '@nestjs/common';
 import { AnalyticsService } from './analytics.service';
 import { GeoLookupService } from './geo-lookup.service';
 import { TelegramService } from '../notifier/telegram.service';
-import type { Request } from 'express';
+import type { NodeRequest } from '@nestjs/platform-node';
 import { Public } from '../common/decorators/public.decorator';
 
 /**
@@ -40,7 +40,7 @@ export class AnalyticsController {
       referrer?: string;
       metadata?: any;
     },
-    @Req() req: Request,
+    @Req() req: NodeRequest,
   ) {
     const userAgent = req.headers['user-agent'];
     const ip = data.metadata?.ip || req.headers['x-forwarded-for'] || req.ip;
@@ -71,7 +71,7 @@ export class AnalyticsController {
       country?: string;
       city?: string;
     },
-    @Req() req: Request,
+    @Req() req: NodeRequest,
   ) {
     const userAgent = (req.headers['user-agent'] as string) || 'unknown';
     const ip =

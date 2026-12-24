@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
-import { LoggerService } from 'src/utils/logger/logger.service';
+import { LoggerService } from '../utils/logger/logger.service';
 import { DatabaseService } from '../database/database.service';
 import { StorageModule } from '../storage/storage.module';
 import { SupportTicketsController } from './support-tickets.controller';

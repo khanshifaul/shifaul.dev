@@ -17,9 +17,9 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import type { Request } from 'express';
+import type { NodeRequest } from '@nestjs/platform-node';
 
-import { AccessTokenGuard } from 'src/common/guards/access-token.guard';
+import { AccessTokenGuard } from '../../common/guards/access-token.guard';
 import { User } from '../../common/decorators/user.decorator';
 import { BaseController } from '../base/base.controller';
 import { SessionService } from '../services/session.service';
@@ -148,7 +148,7 @@ export class SessionController extends BaseController {
   async invalidateSession(
     @User('id') userId: string,
     @Param('sessionId') sessionId: string,
-    @Req() _req: Request,
+    @Req() _req: NodeRequest,
   ): Promise<ApiResponseType> {
     try {
       await this.sessionService.invalidateSession(userId, sessionId);
@@ -233,7 +233,7 @@ export class SessionController extends BaseController {
   async revokeSuspiciousSessions(
     @User('id') userId: string,
     @User() user: any,
-    @Req() _req: Request,
+    @Req() _req: NodeRequest,
   ): Promise<ApiResponseType> {
     try {
       const result = await this.sessionService.revokeSuspiciousSessions(
@@ -288,7 +288,7 @@ export class SessionController extends BaseController {
     @User('id') userId: string,
     @User() user: any,
     @Query('locations') locationsQuery: string,
-    @Req() _req: Request,
+    @Req() _req: NodeRequest,
   ): Promise<ApiResponseType> {
     try {
       if (!locationsQuery) {

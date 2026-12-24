@@ -14,54 +14,61 @@ export class LoggerService {
     const enableConsole =
       this.configService?.get<string>('LOG_CONSOLE', 'true') !== 'false';
     const logDir = this.configService?.get<string>('LOG_DIR', 'logs') || 'logs';
+    const fileLoggingEnabled =
+      this.configService?.get<string>(
+        'LOG_FILE',
+        process.env.VERCEL ? 'false' : 'true',
+      ) !== 'false';
 
     const transports: winston.transport[] = [];
 
-    // File transport with rotation for all logs
-    transports.push(
-      new DailyRotateFile({
-        filename: `${logDir}/app-%DATE%.log`,
-        datePattern: 'YYYY-MM-DD',
-        maxSize: '20m',
-        maxFiles: '14d',
-        format: winston.format.combine(
-          winston.format.timestamp(),
-          winston.format.errors({ stack: true }),
-          winston.format.json(),
-        ),
-      }),
-    );
+    if (fileLoggingEnabled) {
+      // File transport with rotation for all logs
+      transports.push(
+        new DailyRotateFile({
+          filename: `${logDir}/app-%DATE%.log`,
+          datePattern: 'YYYY-MM-DD',
+          maxSize: '20m',
+          maxFiles: '14d',
+          format: winston.format.combine(
+            winston.format.timestamp(),
+            winston.format.errors({ stack: true }),
+            winston.format.json(),
+          ),
+        }),
+      );
 
-    // File transport for error logs only
-    transports.push(
-      new DailyRotateFile({
-        filename: `${logDir}/error-%DATE%.log`,
-        datePattern: 'YYYY-MM-DD',
-        level: 'error',
-        maxSize: '20m',
-        maxFiles: '30d',
-        format: winston.format.combine(
-          winston.format.timestamp(),
-          winston.format.errors({ stack: true }),
-          winston.format.json(),
-        ),
-      }),
-    );
+      // File transport for error logs only
+      transports.push(
+        new DailyRotateFile({
+          filename: `${logDir}/error-%DATE%.log`,
+          datePattern: 'YYYY-MM-DD',
+          level: 'error',
+          maxSize: '20m',
+          maxFiles: '30d',
+          format: winston.format.combine(
+            winston.format.timestamp(),
+            winston.format.errors({ stack: true }),
+            winston.format.json(),
+          ),
+        }),
+      );
 
-    // Security events log
-    transports.push(
-      new DailyRotateFile({
-        filename: `${logDir}/security-%DATE%.log`,
-        datePattern: 'YYYY-MM-DD',
-        level: 'info',
-        maxSize: '20m',
-        maxFiles: '90d',
-        format: winston.format.combine(
-          winston.format.timestamp(),
-          winston.format.json(),
-        ),
-      }),
-    );
+      // Security events log
+      transports.push(
+        new DailyRotateFile({
+          filename: `${logDir}/security-%DATE%.log`,
+          datePattern: 'YYYY-MM-DD',
+          level: 'info',
+          maxSize: '20m',
+          maxFiles: '90d',
+          format: winston.format.combine(
+            winston.format.timestamp(),
+            winston.format.json(),
+          ),
+        }),
+      );
+    }
 
     // Console transport if enabled
     if (enableConsole) {

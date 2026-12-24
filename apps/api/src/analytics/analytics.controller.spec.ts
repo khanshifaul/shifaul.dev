@@ -3,11 +3,11 @@ import { AnalyticsService } from './analytics.service';
 import { GeoLookupService } from './geo-lookup.service';
 import { TelegramService } from '../notifier/telegram.service';
 import type { VisitorLocation } from '../notifier/visitor-location';
-import type { Request } from 'express';
+import type { NodeRequest } from '@nestjs/platform-node';
 import { setImmediate as flush } from 'node:timers/promises';
 
-function request(headers: Record<string, string>): Request {
-  return { headers } as unknown as Request;
+function request(headers: Record<string, string>): NodeRequest {
+  return { headers } as unknown as NodeRequest;
 }
 
 function makeController(lookup: jest.Mock, sendVisitorVisit: jest.Mock) {
@@ -73,7 +73,7 @@ describe('AnalyticsController.visit', () => {
     await controller.visit({ path: '/fallback' }, {
       headers: { 'user-agent': 'fallback-ua' },
       ip: '203.0.113.9',
-    } as unknown as Request);
+    } as unknown as NodeRequest);
     await flush();
 
     expect(lookup).toHaveBeenCalledWith('203.0.113.9');

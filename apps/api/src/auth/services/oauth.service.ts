@@ -7,8 +7,8 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { UsersService } from 'src/users/users.service';
-import { LoggerService } from 'src/utils/logger/logger.service';
+import { UsersService } from '../../users/users.service';
+import { LoggerService } from '../../utils/logger/logger.service';
 import { DatabaseService } from '../../database/database.service';
 import { mapStringToProviderEnum } from '../shared/types/provider.types';
 import { OAuthUtils } from '../utils/oauth.utils';

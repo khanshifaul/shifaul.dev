@@ -1,5 +1,6 @@
 import { Body, Controller, Post, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FileInterceptor } from '@nestjs/platform-node';
+import type { MulterFile } from '../common/interfaces/multer-file.interface';
 import { ApiBearerAuth, ApiConsumes, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AccessTokenGuard } from '../common/guards/access-token.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
@@ -52,7 +53,7 @@ export class StorageController {
         },
     })
     async uploadFile(
-        @UploadedFile() file: Express.Multer.File,
+        @UploadedFile() file: MulterFile,
         @Body('folder') folder?: string,
     ) {
         return await this.storageService.uploadFile(

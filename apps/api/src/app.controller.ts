@@ -1,7 +1,7 @@
 import { Controller, Get, Res } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import type { Response as ExpressResponse } from 'express';
+import type { NodeResponse } from '@nestjs/platform-node';
 import { AppService } from './app.service';
 import { Public } from './common/decorators/public.decorator';
 
@@ -17,7 +17,7 @@ export class AppController {
   @Get()
   @ApiOperation({ summary: 'Redirect to frontend' })
   @ApiResponse({ status: 302, description: 'Redirect to frontend' })
-  redirectToFrontend(@Res() res: ExpressResponse) {
+  redirectToFrontend(@Res() res: NodeResponse) {
     const frontendUrl = this.configService.get<string>(
       'FRONTEND_URL',
       'https://shifaul.dev',

@@ -11,7 +11,7 @@ import {
     UseGuards,
     UseInterceptors
 } from '@nestjs/common';
-import { FilesInterceptor } from '@nestjs/platform-express';
+import { FilesInterceptor } from '@nestjs/platform-node';
 import {
     ApiBearerAuth,
     ApiBody,
@@ -22,7 +22,8 @@ import {
     ApiResponse,
     ApiTags,
 } from '@nestjs/swagger';
-import { AccessTokenGuard } from 'src/common/guards/access-token.guard';
+import { AccessTokenGuard } from '../common/guards/access-token.guard';
+import type { MulterFile } from '../common/interfaces/multer-file.interface';
 import { Roles } from '../common/decorators/roles.decorator';
 import { User } from '../common/decorators/user.decorator';
 import { RolesGuard } from '../common/guards/roles.guard';
@@ -135,7 +136,7 @@ export class SupportTicketsController {
     async createTicket(
         @User() user: any,
         @Body() dto: CreateSupportTicketDto,
-        @UploadedFiles() files: Express.Multer.File[],
+        @UploadedFiles() files: MulterFile[],
     ): Promise<ApiResponse> {
         const ticket = await this.supportTicketsService.createTicket(user.id, dto, files);
         return this.createSuccessResponse('Support ticket created successfully', ticket);
@@ -534,7 +535,7 @@ export class SupportTicketsController {
         @Param('id') ticketId: string,
         @Body() dto: CreateTicketReplyDto,
         @User() user: any,
-        @UploadedFiles() files: Express.Multer.File[],
+        @UploadedFiles() files: MulterFile[],
     ): Promise<ApiResponse> {
         const reply = await this.supportTicketsService.createReply(ticketId, user.id, dto, user.roles, files);
         return this.createSuccessResponse('Reply added successfully', reply);

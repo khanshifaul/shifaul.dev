@@ -19,8 +19,8 @@ import {
   ApiResponse as ApiResponseDecorator,
   ApiTags,
 } from '@nestjs/swagger';
-import type { Request, Response } from 'express';
-import { AccessTokenGuard } from 'src/common/guards/access-token.guard';
+import type { NodeRequest, NodeResponse } from '@nestjs/platform-node';
+import { AccessTokenGuard } from '../../common/guards/access-token.guard';
 import { Public } from '../../common/decorators/public.decorator';
 import { User } from '../../common/decorators/user.decorator';
 import { UrlConfigService } from '../../config/url.config';
@@ -30,6 +30,8 @@ import { OAuthService } from '../services/oauth.service';
 import { SessionService } from '../services/session.service';
 import { TokenService } from '../services/token.service';
 import { ApiResponse } from '../shared/interfaces/api-response.interface';
+
+type OAuthRequest = NodeRequest & { user?: unknown };
 
 @ApiTags('OAuth Authentication')
 @Controller('auth')
@@ -70,7 +72,7 @@ export class OAuthController extends BaseController {
     description: 'Redirect to frontend with tokens',
   })
   @UseGuards(AuthGuard('google'))
-  async googleAuthRedirect(@Req() req: Request, @Res() res: Response) {
+  async googleAuthRedirect(@Req() req: OAuthRequest, @Res() res: NodeResponse) {
     try {
       const result = await this.authCoreService.googleLogin(req.user);
 
@@ -154,7 +156,7 @@ export class OAuthController extends BaseController {
     description: 'Redirect to frontend with tokens',
   })
   @UseGuards(AuthGuard('facebook'))
-  async facebookAuthRedirect(@Req() req: Request, @Res() res: Response) {
+  async facebookAuthRedirect(@Req() req: OAuthRequest, @Res() res: NodeResponse) {
     try {
       const result = await this.authCoreService.facebookLogin(req.user);
 
@@ -238,7 +240,7 @@ export class OAuthController extends BaseController {
     description: 'Redirect to frontend with tokens',
   })
   @UseGuards(AuthGuard('github'))
-  async githubAuthRedirect(@Req() req: Request, @Res() res: Response) {
+  async githubAuthRedirect(@Req() req: OAuthRequest, @Res() res: NodeResponse) {
     try {
       const result = await this.authCoreService.githubLogin(req.user);
 
@@ -354,7 +356,7 @@ export class OAuthController extends BaseController {
   })
   async unlinkProvider(
     @User('id') userId: string,
-    @Req() req: Request,
+    @Req() req: NodeRequest,
   ): Promise<ApiResponse> {
     try {
       const { provider } = req.body;
@@ -392,7 +394,7 @@ export class OAuthController extends BaseController {
   })
   async setPrimaryProvider(
     @User('id') userId: string,
-    @Req() req: Request,
+    @Req() req: NodeRequest,
   ): Promise<ApiResponse> {
     try {
       const { provider } = req.body;

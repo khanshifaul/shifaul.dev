@@ -60,3 +60,6 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 /generated/prisma
 graphify-out
 .vercel
+.env*
+!.env.example
+swagger-ui/

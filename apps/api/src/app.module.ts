@@ -3,16 +3,12 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { Reflector } from '@nestjs/core';
-import { EventEmitterModule } from '@nestjs/event-emitter';
-import { ScheduleModule } from '@nestjs/schedule';
-import { ServeStaticModule } from '@nestjs/serve-static';
 import {
   ThrottlerGuard,
   ThrottlerModule,
   getOptionsToken,
   getStorageToken,
 } from '@nestjs/throttler';
-import { join } from 'path';
 import { AdminModule } from './admin/admin.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -35,7 +31,6 @@ import { ContactMessagesModule } from './contact-messages/contact-messages.modul
 import { NewsletterSubscribersModule } from './newsletter-subscribers/newsletter-subscribers.module';
 import { StorageModule } from './storage/storage.module';
 import { LoggerService } from './utils/logger/logger.service';
-import { KeepAliveModule } from './keep-alive/keep-alive.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { AiAssistantModule } from './ai-assistant/ai-assistant.module';
 
@@ -47,7 +42,6 @@ import { AiAssistantModule } from './ai-assistant/ai-assistant.module';
       validationSchema,
       envFilePath: ['.env.local', '.env'],
     }),
-    ScheduleModule.forRoot(),
     {
       module: class { },
       providers: [UrlConfigService],
@@ -67,29 +61,6 @@ import { AiAssistantModule } from './ai-assistant/ai-assistant.module';
         ],
       }),
     }),
-    EventEmitterModule.forRoot({
-      wildcard: false,
-      delimiter: '.',
-      newListener: false,
-      removeListener: false,
-      maxListeners: 10,
-      verboseMemoryLeak: false,
-      ignoreErrors: false,
-    }),
-
-    // Static file serving for uploads folder
-    ServeStaticModule.forRoot({
-      rootPath: join(process.cwd(), 'uploads'),
-      serveRoot: '/files',
-      serveStaticOptions: {
-        index: false, // Don't serve index.html
-        setHeaders: (res, _path) => {
-          // Set cache headers for static files
-          res.setHeader('Cache-Control', 'public, max-age=3600');
-        },
-      },
-    }),
-
     HttpModule,
     DatabaseModule,
     AuthModule,
@@ -103,7 +74,6 @@ import { AiAssistantModule } from './ai-assistant/ai-assistant.module';
     ContactMessagesModule,
     NewsletterSubscribersModule,
     StorageModule,
-    KeepAliveModule,
     AnalyticsModule,
     AiAssistantModule,
   ],

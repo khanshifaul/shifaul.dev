@@ -1,7 +1,7 @@
 import { Injectable, NestMiddleware } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { doubleCsrf } from 'csrf-csrf';
-import { NextFunction, Request, Response } from 'express';
+import type { NodeRequest, NodeResponse } from '@nestjs/platform-node';
 
 @Injectable()
 export class CsrfMiddleware implements NestMiddleware {
@@ -17,7 +17,8 @@ export class CsrfMiddleware implements NestMiddleware {
 
     const { doubleCsrfProtection, generateCsrfToken } = doubleCsrf({
       getSecret: () => this.secret,
-      getSessionIdentifier: (req: Request) => req.ip || 'default-session',
+      getSessionIdentifier: (req) =>
+        (req as unknown as NodeRequest).ip || 'default-session',
       cookieName: 'csrf-token',
       cookieOptions: {
         httpOnly: false,
@@ -31,7 +32,7 @@ export class CsrfMiddleware implements NestMiddleware {
     this.generateCsrfToken = generateCsrfToken;
   }
 
-  use(req: Request, res: Response, next: NextFunction): void {
+  use(req: NodeRequest, res: NodeResponse, next: (err?: unknown) => void): void {
     // Handle CSRF token generation for the token endpoint
     if (req.path === '/api/csrf-token') {
       const token = this.generateCsrfToken(req, res);

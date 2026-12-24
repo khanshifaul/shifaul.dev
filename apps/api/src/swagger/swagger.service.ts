@@ -1,8 +1,10 @@
 // src/swagger/swagger.service.ts
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import type { INestApplication } from '@nestjs/common/interfaces';
+import type { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SwaggerModule } from '@nestjs/swagger';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { UrlConfigService } from '../config/url.config';
 import { createSwaggerConfig, SWAGGER_CONFIG } from './swagger.config';
 
@@ -51,8 +53,10 @@ export class SwaggerService implements OnModuleInit {
       this.urlConfigService?.getSwaggerUrl() || `${baseUrl}/api/docs`;
     const googleClientId = this.configService.get('GOOGLE_CLIENT_ID');
     const githubClientId = this.configService.get('GITHUB_CLIENT_ID');
+    const customSwaggerUiPath = this.findSwaggerUiAssetsPath();
 
     SwaggerModule.setup('api/docs', this.app, document, {
+      ...(customSwaggerUiPath ? { customSwaggerUiPath } : {}),
       swaggerOptions: {
         persistAuthorization: true,
         tagsSorter: (a: string, b: string) => {
@@ -114,5 +118,17 @@ export class SwaggerService implements OnModuleInit {
     });
 
     this.logger.log('✅ Swagger is available at /api/docs');
+  }
+
+  private findSwaggerUiAssetsPath(): string | undefined {
+    const candidates = [
+      join(__dirname, '..', 'swagger-ui'),
+      join(__dirname, '..', '..', 'swagger-ui'),
+      join(process.cwd(), 'swagger-ui'),
+      join(process.cwd(), 'apps', 'api', 'swagger-ui'),
+    ];
+    return candidates.find((candidate) =>
+      existsSync(join(candidate, 'swagger-ui-bundle.js')),
+    );
   }
 }

@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Priority, TicketStatus } from "prisma/generated/client";
+import { Priority, TicketStatus } from "../../../prisma/generated/client";
 import { Type } from 'class-transformer';
 import {
   IsEnum,

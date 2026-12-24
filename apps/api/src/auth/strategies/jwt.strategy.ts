@@ -3,8 +3,8 @@ import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { DatabaseService } from 'src/database/database.service';
-import { LoggerService } from 'src/utils/logger/logger.service';
+import { DatabaseService } from '../../database/database.service';
+import { LoggerService } from '../../utils/logger/logger.service';
 import { JwtPayload } from '../shared/interfaces/jwt-payload.interface';
 
 @Injectable()

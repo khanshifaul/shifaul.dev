@@ -24,14 +24,15 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import type { Request, Response } from 'express';
-import { Public } from 'src/common/decorators/public.decorator';
-import { User } from 'src/common/decorators/user.decorator';
-import { AccessTokenGuard } from 'src/common/guards/access-token.guard';
-import { RefreshTokenGuard } from 'src/common/guards/refresh-token.guard';
-import { UrlConfigService } from 'src/config/url.config';
-import { DatabaseService } from 'src/database/database.service';
-import { UsersService } from 'src/users/users.service';
+import type { NodeRequest, NodeResponse } from '@nestjs/platform-node';
+import { Public } from '../../common/decorators/public.decorator';
+import { User } from '../../common/decorators/user.decorator';
+import { AccessTokenGuard } from '../../common/guards/access-token.guard';
+import { RefreshTokenGuard } from '../../common/guards/refresh-token.guard';
+import { UrlConfigService } from '../../config/url.config';
+import { DatabaseService } from '../../database/database.service';
+import { UsersService } from '../../users/users.service';
+import { requestHeader } from '../../common/utils/http-header.util';
 import { BaseController } from '../base/base.controller';
 import { ChangePasswordDto } from '../dto/change-password.dto';
 import { LoginDto } from '../dto/login.dto';
@@ -206,7 +207,7 @@ export class AuthController extends BaseController {
   })
   async login(
     @Body() loginDto: LoginDto,
-    @Req() req: Request,
+    @Req() req: NodeRequest,
   ): Promise<ApiResponse> {
     try {
       // First validate user credentials
@@ -224,7 +225,7 @@ export class AuthController extends BaseController {
         user,
         loginDto.rememberMe,
         req.ip,
-        req.get('User-Agent'),
+        requestHeader(req, 'User-Agent'),
       );
 
       if ('requiresTwoFactor' in result) {
@@ -291,7 +292,7 @@ export class AuthController extends BaseController {
       },
     },
   })
-  async verifyEmail(@Query('token') token: string, @Res() res: Response) {
+  async verifyEmail(@Query('token') token: string, @Res() res: NodeResponse) {
     try {
       if (!token) {
         throw new BadRequestException('Token is required');
@@ -444,7 +445,7 @@ export class AuthController extends BaseController {
   @ApiOperation({ summary: 'Request password reset email' })
   async forgotPassword(
     @Body() { email }: ForgotPasswordDto,
-    @Req() req: Request,
+    @Req() req: NodeRequest,
   ): Promise<ApiResponse> {
     try {
       await this.authCoreService.requestPasswordReset(email);
@@ -470,7 +471,7 @@ export class AuthController extends BaseController {
   @ApiOperation({ summary: 'Reset password using token' })
   async resetPassword(
     @Body() resetPasswordDto: ResetPasswordDto,
-    @Req() req: Request,
+    @Req() req: NodeRequest,
   ): Promise<ApiResponse> {
     try {
       await this.authCoreService.resetPassword(
@@ -581,7 +582,7 @@ export class AuthController extends BaseController {
     },
   })
   async refresh(
-    @Req() req: Request,
+    @Req() req: NodeRequest,
     @User() user: any, // This will be populated by RefreshTokenGuard
   ): Promise<ApiResponse> {
     try {
@@ -635,7 +636,7 @@ export class AuthController extends BaseController {
         user.roles || [],
         user.rememberMe || false,
         req.ip,
-        req.get('User-Agent'),
+        requestHeader(req, 'User-Agent'),
       );
 
       this.logger.log(`🔄 Generated new tokens - AccessToken length: ${tokens.accessToken.length}, RefreshToken length: ${tokens.refreshToken.length}`);
@@ -688,7 +689,7 @@ export class AuthController extends BaseController {
   async changePassword(
     @User('id') userId: string,
     @Body() changePasswordDto: ChangePasswordDto,
-    @Req() _req: Request,
+    @Req() _req: NodeRequest,
   ): Promise<ApiResponse> {
     try {
       await this.authCoreService.changePassword(

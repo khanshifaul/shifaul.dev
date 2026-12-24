@@ -2,9 +2,9 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 
-import { LoggerService } from 'src/utils/logger/logger.service';
-import { DatabaseService } from 'src/database/database.service';
-import { Prisma } from 'prisma/generated/client';
+import { LoggerService } from '../utils/logger/logger.service';
+import { DatabaseService } from '../database/database.service';
+import { Prisma } from '../../prisma/generated/client';
 
 // Define JwtPayload interface locally to avoid circular dependencies
 interface JwtPayload {

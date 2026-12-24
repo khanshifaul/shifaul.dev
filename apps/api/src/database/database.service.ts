@@ -5,7 +5,7 @@ import {
   OnModuleInit,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { PrismaClient } from "prisma/generated/client"
+import { PrismaClient } from "../../prisma/generated/client"
 import { PrismaPg } from '@prisma/adapter-pg';
 
 @Injectable()
@@ -15,8 +15,15 @@ export class DatabaseService
   private readonly logger = new Logger(DatabaseService.name);
 
   constructor(private configService: ConfigService) {
+    const poolMax = Number(
+      configService.get<string>(
+        'DATABASE_POOL_MAX',
+        process.env.VERCEL ? '1' : '10',
+      ),
+    );
     const adapter = new PrismaPg({
       connectionString: configService.get<string>('DATABASE_URL'),
+      ...(Number.isFinite(poolMax) && poolMax > 0 ? { max: poolMax } : {}),
     });
     super({ adapter });
   }

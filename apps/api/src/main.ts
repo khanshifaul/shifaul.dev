@@ -2,7 +2,9 @@
 import { RequestMethod, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+import { NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import cookieParser from 'cookie-parser';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
@@ -12,8 +14,14 @@ import { UrlConfigService } from './config/url.config';
 import { SwaggerService } from './swagger/swagger.service';
 import { LoggerService } from './utils/logger/logger.service';
 
-async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+export async function createApp(): Promise<NestNodeApplication> {
+  const app = await NestFactory.create<NestNodeApplication>(
+    AppModule,
+    new NodeAdapter({
+      // Vercel terminates TLS at its proxy.
+      trustProxy: true,
+    }),
+  );
 
   // Enable cookie parser (required for csrf-csrf)
   app.use(cookieParser());
@@ -26,7 +34,6 @@ async function bootstrap() {
   app.setGlobalPrefix('api', {
     exclude: [
       { path: '', method: RequestMethod.ALL }, // Exclude root path
-      { path: 'files:path', method: RequestMethod.ALL },
     ],
   });
 
@@ -74,6 +81,13 @@ async function bootstrap() {
   const swaggerService = new SwaggerService(configService, app);
   swaggerService.onModuleInit();
 
+  return app;
+}
+
+async function bootstrap() {
+  const app = await createApp();
+
+  const configService = app.get(ConfigService);
   const port = configService.get('port', 4000);
   await app.listen(port);
 
@@ -88,4 +102,38 @@ async function bootstrap() {
   );
 }
 
-bootstrap();
+// Vercel Functions invoke the default export directly. Initialize the Nest
+// app once per warm instance and route native node:http requests through the
+// NodeAdapter router without opening a listening port.
+let appPromise: Promise<NestNodeApplication> | null = null;
+
+function getApp(): Promise<NestNodeApplication> {
+  if (!appPromise) {
+    appPromise = createApp().then(async (app) => {
+      await app.init();
+      return app;
+    });
+  }
+  return appPromise;
+}
+
+export default async function handler(
+  req: IncomingMessage,
+  res: ServerResponse,
+): Promise<void> {
+  const app = await getApp();
+  const router = app.getHttpAdapter().getInstance() as (
+    request: IncomingMessage,
+    response: ServerResponse,
+  ) => void;
+
+  const { promise, resolve } = Promise.withResolvers<void>();
+  res.once('finish', resolve);
+  res.once('close', resolve);
+  router(req, res);
+  await promise;
+}
+
+if (!process.env.VERCEL) {
+  bootstrap();
+}

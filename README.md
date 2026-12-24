@@ -1,12 +1,13 @@
 # shifaul.dev
 
-Monorepo for shifaul.dev: a Next.js frontend and a NestJS API, deployed separately
-(Vercel + Render) from one repository and one Bun lockfile.
+Monorepo for shifaul.dev: a Next.js frontend, a NestJS API, and a separate MCP server, deployed independently
+(Vercel for web + API, Cloudflare Workers for MCP) from one repository and one Bun lockfile.
 
 ```
 apps/
 ├── api/   NestJS 12 + Prisma 7 (`NodeAdapter` on node:http), local :4000, Swagger at /api/docs
-└── web/   Next.js 16 (App Router), listens on :3000
+├── web/   Next.js 16 (App Router), listens on :3000
+└── mcp/   @shifaul/mcp Cloudflare Worker MCP server (Streamable HTTP, stateless)
 ```
 
 ## Prerequisites
@@ -77,3 +78,18 @@ rollback steps are in [DEPLOY.md](DEPLOY.md).
 - Agent-office tooling (`.agents/`) lives at the repo root, matching the layout used
   by the other projects in `~/Projects`.
 - Migration rationale: [docs/plans/2026-10-24-monorepo-migration.md](docs/plans/2026-10-24-monorepo-migration.md).
+
+
+
+## MCP server
+
+`apps/mcp` (`@shifaul/mcp`) is a Cloudflare Worker MCP server for shifaul.dev (recommended deploy target: `mcp.shifaul.dev` on Cloudflare Workers, free tier friendly). It uses the Agents SDK `createMcpHandler` (stateless Streamable HTTP).
+
+```bash
+cd apps/mcp
+bun install
+bun run dev   # wrangler dev, MCP at http://localhost:8788/mcp (port may vary), health: /health
+# deploy: bun run deploy (wrangler deploy)
+```
+
+Configure upstream/API and site vars in `apps/mcp/wrangler.jsonc`; set `MCP_HTTP_AUTH_TOKEN` as a Wrangler secret for public deployments. v1 tools: `get_profile`, `search_projects`, `get_project`, `search_blog_posts`, `get_blog_post`, `submit_contact_message` (real send, requires `confirm_send=true`). See `apps/mcp/README.md`.

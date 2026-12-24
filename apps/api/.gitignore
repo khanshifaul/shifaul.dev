@@ -62,4 +62,3 @@ graphify-out
 .vercel
 .env*
 !.env.example
-swagger-ui/

@@ -2,11 +2,13 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { NodeRequest, NodeResponse } from '@nestjs/platform-node';
 import { SwaggerModule } from '@nestjs/swagger';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import { UrlConfigService } from '../config/url.config';
 import { createSwaggerConfig, SWAGGER_CONFIG } from './swagger.config';
+
+const SWAGGER_UI_VERSION = '5.36.0';
+const SWAGGER_UI_CDN = `https://cdn.jsdelivr.net/npm/swagger-ui-dist@${SWAGGER_UI_VERSION}`;
 
 @Injectable()
 export class SwaggerService implements OnModuleInit {
@@ -53,10 +55,14 @@ export class SwaggerService implements OnModuleInit {
       this.urlConfigService?.getSwaggerUrl() || `${baseUrl}/api/docs`;
     const googleClientId = this.configService.get('GOOGLE_CLIENT_ID');
     const githubClientId = this.configService.get('GITHUB_CLIENT_ID');
-    const customSwaggerUiPath = this.findSwaggerUiAssetsPath();
 
     SwaggerModule.setup('api/docs', this.app, document, {
-      ...(customSwaggerUiPath ? { customSwaggerUiPath } : {}),
+      customCssUrl: `${SWAGGER_UI_CDN}/swagger-ui.css`,
+      customJs: [
+        `${SWAGGER_UI_CDN}/swagger-ui-bundle.js`,
+        `${SWAGGER_UI_CDN}/swagger-ui-standalone-preset.js`,
+      ],
+      customfavIcon: `${SWAGGER_UI_CDN}/favicon-32x32.png`,
       swaggerOptions: {
         persistAuthorization: true,
         tagsSorter: (a: string, b: string) => {
@@ -117,18 +123,17 @@ export class SwaggerService implements OnModuleInit {
       customSiteTitle: SWAGGER_CONFIG.title,
     });
 
-    this.logger.log('✅ Swagger is available at /api/docs');
-  }
-
-  private findSwaggerUiAssetsPath(): string | undefined {
-    const candidates = [
-      join(__dirname, '..', 'swagger-ui'),
-      join(__dirname, '..', '..', 'swagger-ui'),
-      join(process.cwd(), 'swagger-ui'),
-      join(process.cwd(), 'apps', 'api', 'swagger-ui'),
-    ];
-    return candidates.find((candidate) =>
-      existsSync(join(candidate, 'swagger-ui-bundle.js')),
+    this.app.getHttpAdapter().get(
+      '/api/docs/oauth2-redirect.html',
+      (_req: NodeRequest, res: NodeResponse) => {
+        res
+          .type('text/html')
+          .send(
+            `<!doctype html><html lang="en-US"><body><script src="${SWAGGER_UI_CDN}/oauth2-redirect.js"></script></body></html>`,
+          );
+      },
     );
+
+    this.logger.log('✅ Swagger is available at /api/docs');
   }
 }

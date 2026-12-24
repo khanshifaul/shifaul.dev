@@ -18,9 +18,15 @@
     "db:migrate": "bun --filter '@shifaul/api' db:migrate",
     "db:push": "bun --filter '@shifaul/api' db:push",
     "db:seed": "bun --filter '@shifaul/api' db:seed",
-    "db:studio": "bun --filter '@shifaul/api' db:studio"
+    "db:studio": "bun --filter '@shifaul/api' db:studio",
+    "dev:mcp": "bun --filter '@shifaul/mcp' dev",
+    "start:mcp": "bun --filter '@shifaul/mcp' start",
+    "build:mcp": "bun --filter '@shifaul/mcp' build",
+    "lint:mcp": "bun --filter '@shifaul/mcp' lint",
+    "deploy:mcp": "bun --filter '@shifaul/mcp' deploy"
   },
   "devDependencies": {
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wrangler": "^4.165.0"
   }
 }

@@ -1,0 +1,28 @@
+/**
+ * Wrangler config for shifaul.dev MCP server (Cloudflare Workers).
+ * Deploy: `bun run deploy` (or `npx wrangler deploy`) from apps/mcp.
+ * Custom domain route requires shifaul.dev zone to be active in this Cloudflare account.
+ */
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "shifaul-mcp",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-07-02",
+	"compatibility_flags": ["nodejs_compat"],
+	"workers_dev": true,
+	"preview_urls": true,
+	"routes": [
+		{ "pattern": "mcp.shifaul.dev", "custom_domain": true }
+	],
+	"observability": {
+		"enabled": true
+	},
+	"vars": {
+		"SHIFAUL_API_BASE_URL": "https://backend.shifaul.dev/api",
+		"SHIFAUL_SITE_URL": "https://shifaul.dev",
+		"SHIFAUL_API_TIMEOUT_MS": "10000"
+	}
+	// Set secrets for production (do not commit):
+	//   npx wrangler secret put MCP_HTTP_AUTH_TOKEN
+	// If set, requests must include: Authorization: Bearer <token>
+}

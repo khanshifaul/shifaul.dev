@@ -8,13 +8,9 @@ import { formatVisitorLocalTime, VisitorLocation } from './visitor-location';
  *   - Contact form (shifaul.dev/contact)
  *   - Visitor-arrival pings (analytics)
  *
- * Setup:
- *   1. Open Telegram, search @BotFather
- *   2. /newbot → follow prompts → copy bot token
- *   3. Open a chat with your bot, send any message
- *   4. GET https://api.telegram.org/bot<TOKEN>/getUpdates → find your chat.id
- *      (or use @userinfobot / @RawDataBot)
- *   5. Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in .env
+ * Uses the shared Circle Relay Bot (@circle_relay_bot). Contact/form leads
+ * route to the shifaul.dev — Contact Leads group via
+ * TELEGRAM_CHAT_ID_SHIFAUL_CONTACT (fallback: TELEGRAM_CHAT_ID).
  *
  * Disable: leave TELEGRAM_BOT_TOKEN blank. Saves persist, sends are skipped.
  */
@@ -27,18 +23,21 @@ export class TelegramService {
 
   constructor(private readonly config: ConfigService) {
     this.botToken = this.config.get<string>('TELEGRAM_BOT_TOKEN') || null;
-    this.chatId = this.config.get<string>('TELEGRAM_CHAT_ID') || null;
+    this.chatId =
+      this.config.get<string>('TELEGRAM_CHAT_ID_SHIFAUL_CONTACT') ||
+      this.config.get<string>('TELEGRAM_CHAT_ID') ||
+      null;
+    const apiBase =
+      this.config.get<string>('TELEGRAM_API_BASE') || 'https://api.telegram.org';
     this.apiBase = this.botToken
-      ? `https://api.telegram.org/bot${this.botToken}`
+      ? `${apiBase.replace(/\/+$/, '')}/bot${this.botToken}`
       : '';
 
-    if (this.botToken && this.chatId && /^\d+$/.test(this.chatId)) {
-      this.logger.log(
-        `Telegram notifier initialised (chat_id=${this.chatId.slice(0, 6)}…)`,
-      );
+    if (this.botToken && this.chatId && /^-?\d+$/.test(this.chatId)) {
+      this.logger.log('Telegram notifier initialised (Circle Relay Bot)');
     } else if (this.botToken && (!this.chatId || this.chatId === 'REPLACE_ME_AFTER_FIRST_MESSAGE')) {
       this.logger.warn(
-        'TELEGRAM_CHAT_ID is not set — send any message to your bot, then GET https://api.telegram.org/bot<TOKEN>/getUpdates to find chat.id and paste it in .env.',
+        'TELEGRAM_CHAT_ID_SHIFAUL_CONTACT / TELEGRAM_CHAT_ID is not set — notifications will be saved but not delivered.',
       );
     } else {
       this.logger.warn(
@@ -49,7 +48,7 @@ export class TelegramService {
 
   isConfigured(): boolean {
     return Boolean(
-      this.botToken && this.chatId && /^\d+$/.test(this.chatId),
+      this.botToken && this.chatId && /^-?\d+$/.test(this.chatId),
     );
   }
 

@@ -14,6 +14,40 @@ function makeService(): TelegramService {
   return new TelegramService(config);
 }
 
+describe('TelegramService contact delivery', () => {
+  it('routes to the shifaul.dev group chat id (negative supergroup id)', async () => {
+    const config = {
+      get: jest.fn((key: string) => {
+        if (key === 'TELEGRAM_BOT_TOKEN') return '123:test-token';
+        if (key === 'TELEGRAM_CHAT_ID_SHIFAUL_CONTACT') return '-5359216655';
+        if (key === 'TELEGRAM_API_BASE') return 'https://telegram.test';
+        return undefined;
+      }),
+    } as unknown as ConfigService;
+
+    const service = new TelegramService(config);
+    expect(service.isConfigured()).toBe(true);
+
+    const fetchSpy = jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValue(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+
+    const sent = await service.sendText('<b>Test lead</b>');
+
+    expect(sent).toBe(true);
+    expect(fetchSpy).toHaveBeenCalledWith(
+      'https://telegram.test/bot123:test-token/sendMessage',
+      expect.objectContaining({ method: 'POST' }),
+    );
+    const body = JSON.parse(
+      String((fetchSpy.mock.calls[0][1] as RequestInit).body),
+    );
+    expect(body.chat_id).toBe('-5359216655');
+
+    fetchSpy.mockRestore();
+  });
+});
+
 describe('TelegramService.sendVisitorVisit', () => {
   it('renders IP, location, ISP and local time when the lookup resolved', async () => {
     const service = makeService();

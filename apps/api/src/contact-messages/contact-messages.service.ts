@@ -14,39 +14,42 @@ export class ContactMessagesService {
   ) {}
 
   async createContactMessage(dto: CreateContactMessageDto) {
-    try {
-      const contactMessage = await this.prisma.contactMessage.create({
+    const now = new Date();
+    const [telegramResult, dbResult] = await Promise.allSettled([
+      this.telegram.sendContactForm({
+        name: dto.name,
+        email: dto.email,
+        subject: dto.subject,
+        message: dto.message,
+      }),
+      this.prisma.contactMessage.create({
         data: {
           name: dto.name,
           email: dto.email,
           subject: dto.subject,
           message: dto.message,
         },
-      });
+      }),
+    ]);
 
+    const telegramDelivered =
+      telegramResult.status === 'fulfilled' && telegramResult.value;
+
+    if (telegramResult.status === 'fulfilled') {
+      this.logger.info(
+        `Contact form telegram notification ${telegramResult.value ? 'sent' : 'skipped/failed'}`,
+      );
+    } else {
+      this.logger.error(
+        `Contact form telegram notification crashed: ${telegramResult.reason instanceof Error ? telegramResult.reason.message : String(telegramResult.reason)}`,
+      );
+    }
+
+    if (dbResult.status === 'fulfilled') {
+      const contactMessage = dbResult.value;
       this.logger.info(
         `Contact message created: ${contactMessage.id} from ${contactMessage.email}`,
       );
-
-      // Notify Shifaul via Telegram — fire-and-forget so the form response is fast.
-      this.telegram
-        .sendContactForm({
-          name: dto.name,
-          email: dto.email,
-          subject: dto.subject,
-          message: dto.message,
-        })
-        .then((sent) => {
-          this.logger.info(
-            `Contact form ${contactMessage.id} telegram notification ${sent ? 'sent' : 'skipped/failed'}`,
-          );
-        })
-        .catch((err) => {
-          this.logger.error(
-            `Contact form telegram notification crashed: ${err instanceof Error ? err.message : String(err)}`,
-          );
-        });
-
       return {
         id: contactMessage.id,
         name: contactMessage.name,
@@ -56,10 +59,27 @@ export class ContactMessagesService {
         createdAt: contactMessage.createdAt,
         updatedAt: contactMessage.updatedAt,
       };
-    } catch (error) {
-      this.logger.error('Failed to create contact message', error.message);
-      throw new BadRequestException('Failed to create contact message');
     }
+
+    this.logger.error(
+      `Failed to persist contact message from ${dto.email}: ${dbResult.reason instanceof Error ? dbResult.reason.message : String(dbResult.reason)}`,
+    );
+
+    // The visitor-facing action is the notification; a database outage must not
+    // block it. Return an ephemeral representation when persistence failed.
+    if (telegramDelivered) {
+      return {
+        id: null,
+        name: dto.name,
+        email: dto.email,
+        subject: dto.subject,
+        message: dto.message,
+        createdAt: now,
+        updatedAt: now,
+      };
+    }
+
+    throw new BadRequestException('Failed to create contact message');
   }
 
   async getContactMessages(query: ContactMessageQueryDto) {

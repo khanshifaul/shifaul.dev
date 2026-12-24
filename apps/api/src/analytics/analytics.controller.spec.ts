@@ -21,7 +21,7 @@ function makeController(lookup: jest.Mock, sendVisitorVisit: jest.Mock) {
 }
 
 describe('AnalyticsController.visit', () => {
-  it('notifies with the header IP and the resolved location without waiting for the lookup', async () => {
+  it('notifies with the header IP and the resolved location', async () => {
     let resolveLookup: ((value: VisitorLocation | null) => void) | undefined;
     const lookup = jest.fn(
       () =>
@@ -32,7 +32,7 @@ describe('AnalyticsController.visit', () => {
     const sendVisitorVisit = jest.fn().mockResolvedValue(true);
     const controller = makeController(lookup, sendVisitorVisit);
 
-    const result = await controller.visit(
+    const visit = controller.visit(
       { path: '/', country: 'XX', city: 'Fakeville' },
       request({
         'x-forwarded-for': '8.8.8.8, 10.0.0.1',
@@ -40,9 +40,7 @@ describe('AnalyticsController.visit', () => {
       }),
     );
 
-    expect(result).toMatchObject({ recorded: true, isNew: true });
     expect(lookup).toHaveBeenCalledWith('8.8.8.8');
-    // The lookup is still pending: the response did not wait on it.
     expect(sendVisitorVisit).not.toHaveBeenCalled();
 
     const location: VisitorLocation = {
@@ -53,8 +51,10 @@ describe('AnalyticsController.visit', () => {
       timezone: 'America/Los_Angeles',
     };
     resolveLookup?.(location);
+    const result = await visit;
     await flush();
 
+    expect(result).toMatchObject({ recorded: true, isNew: true });
     expect(sendVisitorVisit).toHaveBeenCalledWith({
       path: '/',
       referrer: null,
@@ -97,6 +97,33 @@ describe('AnalyticsController.visit', () => {
 
     expect(first.isNew).toBe(true);
     expect(second.isNew).toBe(false);
+    expect(sendVisitorVisit).toHaveBeenCalledTimes(1);
+  });
+
+  it('still notifies when the analytics database write fails', async () => {
+    const lookup = jest.fn().mockResolvedValue(null);
+    const sendVisitorVisit = jest.fn().mockResolvedValue(true);
+    const controller = new AnalyticsController(
+      {
+        trackEvent: jest.fn().mockRejectedValue(new Error('db down')),
+      } as unknown as AnalyticsService,
+      { sendVisitorVisit } as unknown as TelegramService,
+      { lookup } as unknown as GeoLookupService,
+    );
+
+    const result = await controller.visit(
+      { path: '/db-down' },
+      request({
+        'x-forwarded-for': '192.0.2.55, 10.0.10.1',
+        'user-agent': 'db-down-ua',
+      }),
+    );
+
+    expect(result).toMatchObject({
+      recorded: false,
+      eventId: null,
+      isNew: true,
+    });
     expect(sendVisitorVisit).toHaveBeenCalledTimes(1);
   });
 });

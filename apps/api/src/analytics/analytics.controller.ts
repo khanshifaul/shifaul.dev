@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Req } from '@nestjs/common';
+import { Controller, Logger, Post, Body, Req } from '@nestjs/common';
 import { AnalyticsService } from './analytics.service';
 import { GeoLookupService } from './geo-lookup.service';
 import { TelegramService } from '../notifier/telegram.service';
@@ -25,6 +25,8 @@ function makeFingerprint(ip: string, ua: string): string {
 
 @Controller('analytics')
 export class AnalyticsController {
+  private readonly logger = new Logger(AnalyticsController.name);
+
   constructor(
     private readonly analyticsService: AnalyticsService,
     private readonly telegram: TelegramService,
@@ -80,20 +82,12 @@ export class AnalyticsController {
       'unknown';
     const fp = makeFingerprint(ip, userAgent);
 
-    // Always record the event (for analytics dashboards)
-    const event = await this.analyticsService.trackEvent({
-      event: 'page_view',
-      url: body.path,
-      referrer: body.referrer,
-      userAgent,
-      metadata: { ip, country: body.country, city: body.city, fingerprint: fp },
-    });
-
     // Dedupe Telegram notifications
     const lastSeen = recentVisitors.get(fp);
     const now = Date.now();
     const isNew = !lastSeen || now - lastSeen > DEDUPE_TTL_MS;
 
+    let notification: Promise<void> = Promise.resolve();
     if (isNew) {
       recentVisitors.set(fp, now);
       // Evict old entries periodically
@@ -102,9 +96,7 @@ export class AnalyticsController {
           if (now - t > DEDUPE_TTL_MS) recentVisitors.delete(k);
         }
       }
-      // Fire-and-forget: resolve the location inside the async path so the
-      // /analytics/visit response never waits on a geo lookup.
-      void this.notifyVisitor({
+      notification = this.notifyVisitor({
         path: body.path,
         referrer: body.referrer ?? null,
         userAgent,
@@ -113,7 +105,32 @@ export class AnalyticsController {
       });
     }
 
-    return { recorded: true, eventId: event ? (event as any).id : null, isNew };
+    // Persist and notify in parallel: a database outage must not block the
+    // Telegram notification, and awaiting ensures delivery before the
+    // serverless function response completes.
+    const [eventResult] = await Promise.allSettled([
+      this.analyticsService.trackEvent({
+        event: 'page_view',
+        url: body.path,
+        referrer: body.referrer,
+        userAgent,
+        metadata: { ip, country: body.country, city: body.city, fingerprint: fp },
+      }),
+      notification,
+    ]);
+
+    if (eventResult.status === 'rejected') {
+      this.logger.error(
+        `Failed to record analytics visit: ${eventResult.reason instanceof Error ? eventResult.reason.message : String(eventResult.reason)}`,
+      );
+    }
+
+    const event = eventResult.status === 'fulfilled' ? eventResult.value : null;
+    return {
+      recorded: event !== null,
+      eventId: event && 'id' in event ? event.id : null,
+      isNew,
+    };
   }
 
   private async notifyVisitor(input: {

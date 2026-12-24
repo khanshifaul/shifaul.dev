@@ -77,9 +77,9 @@ export const SocialMediaLinks = () => {
     },
     {
       name: "FACEBOOK",
-      href: "https://facebook.com/kh4nsh1f4ul",
+      href: "https://www.facebook.com/shifaul.dev",
       icon: <FaFacebook className="text-xl group-hover:text-green-500 transition-colors" />,
-      tag: "@kh4nsh1f4ul",
+      tag: "@shifaul.dev",
     },
     {
       name: "VKONTAKTE",

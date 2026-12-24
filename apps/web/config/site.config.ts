@@ -92,7 +92,7 @@ export const siteConfig = {
     sponsor: "https://patreon.com/khanshifaul",
   },
   SocialMediaLinks: {
-    facebook: "https://facebook.com/khanshifaul",
+    facebook: "https://www.facebook.com/shifaul.dev",
     github: "https://github.com/khanshifaul",
     twitter: "https://twitter.com/khanshifaul",
     discord: "https://discord.gg/khanshifaul",

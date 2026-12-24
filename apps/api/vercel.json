@@ -1,6 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nestjs",
-  "installCommand": "cd ../.. && bun install",
-  "includeFiles": ["swagger-ui/**"]
+  "installCommand": "cd ../.. && bun install"
 }

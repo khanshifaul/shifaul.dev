@@ -2,8 +2,6 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { motion, useInView } from "motion/react";
-import { Backgrounds } from "@/components/common/Backgrounds";
-import { Globe } from "@/components/common/Globe";
 
 import {
   FaFilePdf,
@@ -13,7 +11,6 @@ import {
 } from "react-icons/fa6";
 import Link from "next/link";
 import Image from "next/image";
-import { RadarSweep } from "@/components/common/RadarSweep";
 import { siteConfig } from "@/config/site.config";
 
 const Typewriter = ({ text, delay = 0 }: { text: string; delay?: number }) => {
@@ -462,13 +459,6 @@ export default function AboutPage() {
 
   return (
     <div className="relative font-mono text-zinc-800 dark:text-zinc-400 selection:bg-green-500/30">
-      <div className="fixed inset-0 pointer-events-none">
-        <Backgrounds />
-        <Globe />
-        <RadarSweep />
-
-      </div>
-
       <div className="relative z-10 w-full pb-32 max-w-7xl mx-auto px-4 md:px-8">
         <div className="flex flex-col lg:flex-row gap-12 lg:gap-16 items-start relative pt-12 md:pt-24">
 
@@ -616,12 +606,12 @@ export default function AboutPage() {
                     />
                     <SkillGroup
                       title="Frontend Systems"
-                      skills={["React.js / Next.js", "Vue.js / Nuxt.js", "Tailwind CSS / Bootstrap", "Redux / Vuex", "Framer Motion / GSAP"]}
+                      skills={["React.js / Next.js", "Vue.js / Nuxt.js", "Angular", "Tailwind CSS / Bootstrap", "Redux / Vuex", "Framer Motion / GSAP"]}
                       color="cyan"
                     />
                     <SkillGroup
                       title="Backend Architectures"
-                      skills={["Node.js / NestJS", "REST API / GraphQL", "OAuth / JWT", "WebSockets / Socket.io", "Microservices"]}
+                      skills={["Node.js / NestJS", "ASP.NET", "REST API / GraphQL", "OAuth / JWT", "WebSockets / Socket.io", "Microservices"]}
                       color="orange"
                     />
                     <SkillGroup
@@ -630,7 +620,7 @@ export default function AboutPage() {
                     />
                     <SkillGroup
                       title="DevOps & QA"
-                      skills={["Git / GitHub", "Docker / Nginx", "CI/CD (Vercel)", "Selenium / BeautifulSoup", "Jest / Playwright / Cypress"]}
+                      skills={["Git / GitHub", "Docker / Kubernetes / Nginx", "CI/CD (Vercel)", "Selenium / BeautifulSoup", "Jest / Playwright / Cypress"]}
                       color="cyan"
                     />
                     <SkillGroup

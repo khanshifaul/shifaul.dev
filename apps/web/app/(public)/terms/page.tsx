@@ -2,7 +2,6 @@
 
 import React from "react";
 import { motion } from "motion/react";
-import { Backgrounds } from "@/components/common/Backgrounds";
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <motion.section
@@ -27,8 +26,6 @@ export default function TermsPage() {
 
   return (
     <main className="relative font-mono min-h-screen text-zinc-800 dark:text-zinc-400">
-      <Backgrounds />
-
       <div className="relative z-10 max-w-4xl mx-auto px-6 py-24 md:py-32">
         {/* Header */}
         <header className="mb-16 space-y-4">

@@ -1,12 +1,9 @@
 "use client";
 import { getPublicProjects, type Project } from "@/lib/actions/projectsApi";
-import { Backgrounds } from "@/components/common/Backgrounds";
-import { Globe } from "@/components/common/Globe";
 
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import TerminalProjectCard from "./_components/TerminalProjectCard";
-import { RadarSweep } from "@/components/common/RadarSweep";
 import SearchForm from "../blog/_components/search-form";
 
 const PortfolioPage = () => {
@@ -143,14 +140,6 @@ const PortfolioPage = () => {
 
   return (
     <div className="min-h-screen text-zinc-600 dark:text-zinc-400 font-mono selection:bg-green-500 selection:text-black">
-      {/* Universal Terminal Backgrounds */}
-      <div className="fixed inset-0 pointer-events-none">
-        <Backgrounds />
-        <Globe />
-        <RadarSweep />
-
-      </div>
-
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-16 md:py-24">
         {/* Terminal Header */}
         <header className="mb-20 border-b border-zinc-200 dark:border-zinc-900 pb-12 flex flex-col md:flex-row items-end justify-between gap-8">

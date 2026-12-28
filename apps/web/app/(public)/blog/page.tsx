@@ -9,9 +9,6 @@ import NewsletterForm from "./_components/newsletter-form";
 import PostCard from "./_components/post-card";
 import PostTags from "./_components/post-tags";
 import SearchForm from "./_components/search-form";
-import { Backgrounds } from "@/components/common/Backgrounds";
-import { Globe } from "@/components/common/Globe";
-import { RadarSweep } from "@/components/common/RadarSweep";
 
 const BlogPage = () => {
   const [loading, setLoading] = useState(false);
@@ -159,12 +156,6 @@ const BlogPage = () => {
 
   return (
     <div className="min-h-screen text-zinc-600 dark:text-zinc-400 font-mono selection:bg-green-500 selection:text-black">
-      <div className="fixed inset-0 pointer-events-none">
-        <Backgrounds />
-        <Globe />
-        <RadarSweep />
-      </div>
-
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-16 md:py-24">
         <header className="mb-20 border-b border-zinc-200 dark:border-zinc-900 pb-12">
           <motion.div

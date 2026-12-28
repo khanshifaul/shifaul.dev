@@ -3,20 +3,11 @@
 import React, { Suspense } from "react";
 import ContactForm from "./_components/ContactForm";
 import { SocialMediaLinks } from "@/components/common/SocialMediaLinks";
-import { Backgrounds } from "@/components/common/Backgrounds";
-import { Globe } from "@/components/common/Globe";
 import { motion } from "motion/react";
-import { RadarSweep } from "@/components/common/RadarSweep";
 
 export default function ContactClient() {
   return (
     <div className="min-h-screen text-zinc-600 dark:text-zinc-400 font-mono selection:bg-green-500 selection:text-black">
-      <div className="fixed inset-0 pointer-events-none">
-        <Backgrounds />
-        <Globe />
-        <RadarSweep />
-      </div>
-
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-16 md:py-24">
         <header className="mb-20 border-b border-zinc-900 pb-12">
           <motion.div

@@ -1,7 +1,5 @@
 // app/(public)/portfolio/[slug]/page.tsx
 import React from "react";
-import { Backgrounds } from "@/components/common/Backgrounds";
-import { Globe } from "@/components/common/Globe";
 
 import { getPublicProjectBySlug } from "@/lib/actions/projectsApi";
 import { IProject } from "@/types/globals";
@@ -9,7 +7,6 @@ import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import { ClientMotionWrapper } from "@/components/common/ClientMotionWrapper";
-import { RadarSweep } from "@/components/common/RadarSweep";
 import { serializeJsonLd } from "@/lib/utils/json-ld";
 
 interface PageProps {
@@ -44,12 +41,7 @@ export default async function ProjectPage({ params }: PageProps) {
     const displayError = error || `The requested artifact \`${slug}\` does not exist in the vault.`;
     const title = error ? "[SYSTEM_ERROR]" : "[404_NOT_FOUND]";
     return (
-      <div className="min-h-screen bg-[var(--bg-color)] text-red-500 font-mono p-8 flex items-center justify-center relative overflow-hidden transition-colors duration-500">
-        <div className="fixed inset-0 pointer-events-none">
-          <Backgrounds />
-          <Globe />
-          <RadarSweep />
-        </div>
+      <div className="min-h-screen text-red-500 font-mono p-8 flex items-center justify-center relative overflow-hidden transition-colors duration-500">
         <div className="relative z-10 max-w-2xl w-full bg-zinc-100/40 dark:bg-zinc-900/40 backdrop-blur-md border border-red-500/20 p-12 text-center">
           <h1 className="text-3xl font-black mb-6 tracking-tighter">{title}</h1>
           <p className="mb-10 text-zinc-500 dark:text-zinc-400 text-sm leading-relaxed">{displayError}</p>
@@ -126,14 +118,6 @@ export default async function ProjectPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(projectSchema) }}
       />
-      {/* Universal Terminal Backgrounds */}
-      <div className="fixed inset-0 pointer-events-none">
-        <Backgrounds />
-        <Globe />
-        <RadarSweep />
-
-      </div>
-
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-16 md:py-24">
         <ClientMotionWrapper>
           {/* Breadcrumb / Path */}

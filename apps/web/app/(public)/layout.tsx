@@ -3,6 +3,7 @@ import DevFooter from "@/components/common/DevFooter";
 import { FloatingDock } from "@/components/common/FloatingDock";
 import NavBar from "@/components/common/NavBar";
 import HireBanner from "@/components/common/HireBanner";
+import PublicBackdrop from "@/components/common/PublicBackdrop";
 import { siteConfig } from "@/config/site.config";
 import { serializeJsonLd } from "@/lib/utils/json-ld";
 import type { Metadata } from "next";
@@ -58,6 +59,7 @@ export default function PublicLayout({
 }>) {
   return (
     <div className="relative flex flex-col w-full h-screen overflow-hidden">
+      <PublicBackdrop />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(personSchema) }}

@@ -2,24 +2,10 @@
 import { siteConfig } from "@/config/site.config";
 import { motion } from "motion/react";
 import Link from "next/link";
-import { Backgrounds } from "@/components/common/Backgrounds";
-
-import { Globe, type GlobeMarker } from "@/components/common/Globe";
 import { useEffect, useState } from "react";
 
 import { FaTerminal } from "react-icons/fa6";
-import { RadarSweep } from "@/components/common/RadarSweep";
 import { getPublicBlogPosts, type BlogPost } from "@/lib/actions/blogApi";
-
-const HOME_GLOBE_MARKERS: GlobeMarker[] = [
-  {
-    lat: 23.8103,
-    lng: 90.4125,
-    label: "Shifaul Islam",
-    avatar: "/images/shifaul-1.png",
-  },
-];
-
 
 const Typewriter = ({ text, delay = 0 }: { text: string; delay?: number }) => {
   const [currentText, setCurrentText] = useState("");
@@ -149,7 +135,7 @@ const processSteps = [
   {
     step: "02",
     command: "tdd --ai",
-    title: "Red → Green with AI",
+    title: "Red » Green with AI",
     detail: "Build in small slices. AI accelerates; tests prove correctness. CI gates every push.",
   },
   {
@@ -192,25 +178,6 @@ export default function Home() {
 
   return (
     <div className="w-full font-mono text-zinc-600 dark:text-zinc-400">
-      {/* FIXED BACKGROUND */}
-      <Backgrounds />
-
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-x-0 bottom-0 top-[var(--header-height)] -z-10 overflow-hidden"
-      >
-        <RadarSweep />
-      </div>
-
-      {/* FIXED INTERACTIVE GLOBE — pauses on hover, drag with inertia, arrow keys rotate */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 top-[var(--header-height)] -z-10 overflow-hidden lg:z-20">
-        <Globe
-          markers={HOME_GLOBE_MARKERS}
-          center={[23.8103, 135]}
-          className="pointer-events-none right-4 opacity-20 lg:pointer-events-auto lg:opacity-50"
-        />
-      </div>
-
       {/* HERO - unchanged */}
       <div className="relative min-h-[calc(100vh-theme(spacing.header-height))] w-full flex items-center justify-center overflow-hidden snap-start">
         <motion.section
@@ -456,10 +423,10 @@ export default function Home() {
                     </span>
                   </div>
                   <h3 className="text-lg font-black text-zinc-950 dark:text-white mb-2 tracking-tight">
-                    {item.title.split("→").map((part, i) => (
+                    {item.title.split("»").map((part, i) => (
                       <span key={i}>
                         {i > 0 && (
-                          <span className="text-green-600 dark:text-green-500 mx-1.5">→</span>
+                          <span className="text-green-600 dark:text-green-500 mx-1.5">»</span>
                         )}
                         {part.trim()}
                       </span>

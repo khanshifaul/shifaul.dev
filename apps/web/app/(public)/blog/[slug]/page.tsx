@@ -12,10 +12,7 @@ import { IBlogPost, ITag } from "@/types/globals";
 import FeaturedArticles from "../_components/featured-articles";
 import NewsletterForm from "../_components/newsletter-form";
 import PostTags from "../_components/post-tags";
-import { Backgrounds } from "@/components/common/Backgrounds";
-import { Globe } from "@/components/common/Globe";
 import { ClientMotionWrapper } from "@/components/common/ClientMotionWrapper";
-import { RadarSweep } from "@/components/common/RadarSweep";
 import { serializeJsonLd } from "@/lib/utils/json-ld";
 
 interface PageProps {
@@ -62,12 +59,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
 
   if (error || !fetchedPost) {
     return (
-      <div className="min-h-screen bg-[var(--bg-color)] text-red-500 font-mono p-8 flex items-center justify-center relative overflow-hidden transition-colors duration-500">
-        <div className="fixed inset-0 pointer-events-none">
-          <Backgrounds />
-          <Globe />
-          <RadarSweep />
-        </div>
+      <div className="min-h-screen text-red-500 font-mono p-8 flex items-center justify-center relative overflow-hidden transition-colors duration-500">
         <div className="relative z-10 max-w-2xl w-full bg-zinc-100/40 dark:bg-zinc-900/40 backdrop-blur-md border border-red-500/20 p-12 text-center">
           <h1 className="text-3xl font-black mb-6 tracking-tighter">[SYSTEM_ERROR]</h1>
           <p className="mb-10 text-zinc-500 dark:text-zinc-400 text-sm leading-relaxed">{error || "POST_NOT_FOUND"}</p>
@@ -149,17 +141,11 @@ export default async function BlogArticlePage({ params }: PageProps) {
   };
 
   return (
-    <div className="min-h-screen overflow-hidden text-zinc-600 dark:text-zinc-400 font-mono selection:bg-green-500 selection:text-black bg-[var(--bg-color)] transition-colors duration-500">
+    <div className="min-h-screen overflow-hidden text-zinc-600 dark:text-zinc-400 font-mono selection:bg-green-500 selection:text-black transition-colors duration-500">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleSchema) }}
       />
-      {/* Universal Terminal Backgrounds */}
-      <div className="fixed inset-0 pointer-events-none">
-        <Backgrounds />
-        <Globe />
-        <RadarSweep />
-      </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-16 md:py-24">
         <ClientMotionWrapper>

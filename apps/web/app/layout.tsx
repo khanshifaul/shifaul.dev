@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import GoogleTagManager from "@/components/ui/google-tag-manager";
 import MicrosoftClarity from "@/components/ui/microsoft-clarity";
+import Plerdy from "@/components/ui/plerdy";
 import AnalyticsTracker from "@/components/common/AnalyticsTracker";
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.shifaul.dev"),
@@ -61,6 +62,7 @@ export default function RootLayout({
         >
           <GoogleTagManager containers={[{ gtmId: "GTM-K3LXK5Z3" }]} />
           <MicrosoftClarity clarityIds={["woxcwqxzi9"]} />
+          <Plerdy siteHashCode="1b3d8536084c7bf64471c56b81ea0c1c" suid={85521} />
           <Suspense fallback={null}>
             <AnalyticsTracker />
           </Suspense>

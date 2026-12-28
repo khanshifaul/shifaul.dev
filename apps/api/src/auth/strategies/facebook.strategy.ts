@@ -11,9 +11,9 @@ export class FacebookStrategy extends PassportStrategy(Strategy, 'facebook') {
   private readonly logger = new Logger(FacebookStrategy.name);
 
   constructor(
-    private readonly configService: ConfigService,
+    configService: ConfigService,
     private readonly oauthService: OAuthService,
-    private readonly urlConfigService: UrlConfigService,
+    urlConfigService: UrlConfigService,
   ) {
     const appId = configService.get<string>('FACEBOOK_APP_ID');
     const appSecret = configService.get<string>('FACEBOOK_APP_SECRET');

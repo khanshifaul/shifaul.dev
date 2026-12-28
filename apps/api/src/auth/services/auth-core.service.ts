@@ -10,11 +10,9 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
-import { LoggerService } from '../../utils/logger/logger.service';
 import { DatabaseService } from '../../database/database.service';
 import { MailService } from '../../mail/mail.service';
 import { UsersService } from '../../users/users.service';
-import { IpGeolocationService } from '../core/ip-geolocation.service';
 import { TokenService } from './token.service';
 
 export interface JwtPayload {
@@ -72,7 +70,6 @@ export interface TwoFactorRequiredResponse {
 @Injectable()
 export class AuthCoreService {
   private readonly logger = new Logger(AuthCoreService.name);
-  private readonly appName = 'Platform';
 
   constructor(
     private readonly usersService: UsersService,
@@ -80,8 +77,6 @@ export class AuthCoreService {
     private readonly configService: ConfigService,
     private readonly mailService: MailService,
     private readonly prisma: DatabaseService,
-    private readonly loggerService: LoggerService,
-    private readonly ipGeolocationService: IpGeolocationService,
     private readonly tokenService: TokenService,
   ) { }
 

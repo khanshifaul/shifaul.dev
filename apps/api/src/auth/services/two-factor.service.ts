@@ -10,7 +10,6 @@ import { authenticator, totp } from 'otplib';
 import QRCode from 'qrcode-generator';
 import { DatabaseService } from '../../database/database.service';
 import { UsersService } from '../../users/users.service';
-import { LoggerService } from '../../utils/logger/logger.service';
 
 export interface TwoFactorGenerateResponse {
   secret: string;
@@ -48,7 +47,6 @@ export class TwoFactorService {
   constructor(
     private readonly usersService: UsersService,
     private readonly prisma: DatabaseService,
-    private readonly loggerService: LoggerService,
   ) {
     this.initializeTOTP();
   }

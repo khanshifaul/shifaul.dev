@@ -24,7 +24,7 @@ export class RefreshTokenStrategy extends PassportStrategy(Strategy, 'refresh-to
     private readonly logger = new Logger(RefreshTokenStrategy.name);
 
     constructor(
-        private readonly configService: ConfigService,
+        configService: ConfigService,
         private readonly prisma: DatabaseService,
         private readonly loggerService: LoggerService,
     ) {

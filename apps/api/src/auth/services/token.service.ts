@@ -37,7 +37,6 @@ export interface RefreshTokenResponse {
 @Injectable()
 export class TokenService {
   private readonly logger = new Logger(TokenService.name);
-  private readonly appName = 'Platform';
 
   // GTM Permission Token Configuration
   private readonly GTM_PERMISSIONS = [

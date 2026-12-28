@@ -14,7 +14,6 @@ import {
   UnauthorizedException,
   UseGuards
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -29,7 +28,6 @@ import { Public } from '../../common/decorators/public.decorator';
 import { User } from '../../common/decorators/user.decorator';
 import { AccessTokenGuard } from '../../common/guards/access-token.guard';
 import { RefreshTokenGuard } from '../../common/guards/refresh-token.guard';
-import { UrlConfigService } from '../../config/url.config';
 import { DatabaseService } from '../../database/database.service';
 import { UsersService } from '../../users/users.service';
 import { requestHeader } from '../../common/utils/http-header.util';
@@ -40,7 +38,6 @@ import { RegisterDto } from '../dto/register.dto';
 import { ResendVerificationEmailDto } from '../dto/resend-verification-email.dto';
 import { ForgotPasswordDto, ResetPasswordDto } from '../dto/reset-password.dto';
 import { AuthCoreService } from '../services/auth-core.service';
-import { SessionService } from '../services/session.service';
 import { TokenService } from '../services/token.service';
 import { ApiResponse } from '../shared/interfaces/api-response.interface';
 
@@ -49,12 +46,9 @@ import { ApiResponse } from '../shared/interfaces/api-response.interface';
 export class AuthController extends BaseController {
   constructor(
     private readonly authCoreService: AuthCoreService,
-    private readonly sessionService: SessionService,
     private readonly tokenService: TokenService,
     private readonly usersService: UsersService,
     private readonly prisma: DatabaseService,
-    private readonly configService: ConfigService,
-    private readonly urlConfigService: UrlConfigService,
   ) {
     super();
   }

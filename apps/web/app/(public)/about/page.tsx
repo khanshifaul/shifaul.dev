@@ -594,6 +594,9 @@ export default function AboutPage() {
               </div>
             </section>
 
+            {/* Spacer: prevents scroll snapping from jumping past work history too quickly */}
+            <div aria-hidden className="h-32 lg:h-72" />
+
             {/* Skills Section */}
             <section ref={skillsRef} className="snap-start min-h-[90vh] flex flex-col justify-center py-12 lg:py-24">
               <div className="flex-1 min-w-0 flex flex-col justify-center">
@@ -642,6 +645,9 @@ export default function AboutPage() {
                 </div>
               </div>
             </section>
+
+            {/* Spacer: prevents scroll snapping from jumping past capabilities too quickly */}
+            <div aria-hidden className="h-32 lg:h-72" />
 
             {/* Education & Languages */}
             <section ref={eduRef} className="snap-start min-h-[90vh] flex flex-col justify-center py-12 lg:py-24">

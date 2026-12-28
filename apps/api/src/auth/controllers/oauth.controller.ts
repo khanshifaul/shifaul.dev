@@ -10,7 +10,6 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { AuthGuard } from '@nestjs/passport';
 import {
   ApiBearerAuth,
@@ -27,8 +26,6 @@ import { UrlConfigService } from '../../config/url.config';
 import { BaseController } from '../base/base.controller';
 import { AuthCoreService } from '../services/auth-core.service';
 import { OAuthService } from '../services/oauth.service';
-import { SessionService } from '../services/session.service';
-import { TokenService } from '../services/token.service';
 import { ApiResponse } from '../shared/interfaces/api-response.interface';
 
 type OAuthRequest = NodeRequest & { user?: unknown };
@@ -39,9 +36,6 @@ export class OAuthController extends BaseController {
   constructor(
     private readonly authCoreService: AuthCoreService,
     private readonly oauthService: OAuthService,
-    private readonly sessionService: SessionService,
-    private readonly tokenService: TokenService,
-    private readonly configService: ConfigService,
     private readonly urlConfigService: UrlConfigService,
   ) {
     super();

@@ -10,9 +10,9 @@ export class GithubStrategy extends PassportStrategy(Strategy, 'github') {
   private readonly logger = new Logger(GithubStrategy.name);
 
   constructor(
-    private readonly configService: ConfigService,
+    configService: ConfigService,
     private readonly authCoreService: AuthCoreService,
-    private readonly urlConfigService: UrlConfigService,
+    urlConfigService: UrlConfigService,
   ) {
     const clientId = configService.get<string>('GITHUB_CLIENT_ID');
     const clientSecret = configService.get<string>('GITHUB_CLIENT_SECRET');

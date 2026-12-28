@@ -1,6 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
-import { LoggerService } from '../../utils/logger/logger.service';
 import {
   AdminUserGrowthQueryDto,
   UserGrowthGrouping,
@@ -19,7 +18,6 @@ export class AdminUserGrowthService {
 
   constructor(
     private readonly prisma: DatabaseService,
-    private readonly loggerService: LoggerService,
   ) {}
 
   async getUserGrowthAnalytics(

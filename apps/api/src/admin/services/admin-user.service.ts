@@ -5,10 +5,8 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { DatabaseService } from '../../database/database.service';
 import { UsersService } from '../../users/users.service';
-import { LoggerService } from '../../utils/logger/logger.service';
 import { AdminUpdateUserDto } from '../dto/admin-update-user.dto';
 import { AdminUserQueryDto } from '../dto/admin-user-query.dto';
 import { AdminUserResponseDto } from '../dto/admin-user-response.dto';
@@ -19,9 +17,7 @@ export class AdminUserService {
 
   constructor(
     private readonly usersService: UsersService,
-    private readonly configService: ConfigService,
     private readonly prisma: DatabaseService,
-    private readonly loggerService: LoggerService,
   ) {}
 
   async getUsers(query: AdminUserQueryDto): Promise<{

@@ -1,12 +1,7 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { DatabaseService } from '../../database/database.service';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class AdminAuditLogService {
-  private readonly logger = new Logger(AdminAuditLogService.name);
-
-  constructor(private readonly prisma: DatabaseService) {}
-
   // TODO: Implement audit log service
   // This service should handle:
   // - Audit log queries and filtering

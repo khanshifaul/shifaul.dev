@@ -8,7 +8,6 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { UsersService } from '../../users/users.service';
-import { LoggerService } from '../../utils/logger/logger.service';
 import { DatabaseService } from '../../database/database.service';
 import { mapStringToProviderEnum } from '../shared/types/provider.types';
 import { OAuthUtils } from '../utils/oauth.utils';
@@ -21,7 +20,6 @@ export class OAuthService {
   constructor(
     private readonly configService: ConfigService,
     private readonly prisma: DatabaseService,
-    private readonly loggerService: LoggerService,
     private readonly usersService: UsersService,
     private readonly authCoreService: AuthCoreService,
   ) {}

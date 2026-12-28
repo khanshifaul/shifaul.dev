@@ -1,8 +1,4 @@
-import { Logger } from '@nestjs/common';
-
 export class ValidationUtils {
-  private static readonly logger = new Logger(ValidationUtils.name);
-
   /**
    * Validate email format
    */

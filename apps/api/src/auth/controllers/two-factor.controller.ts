@@ -35,7 +35,6 @@ import {
   VerifyTwoFactorDto,
 } from '../dto/two-factor.dto';
 import { AuthCoreService } from '../services/auth-core.service';
-import { SessionService } from '../services/session.service';
 import { TwoFactorService } from '../services/two-factor.service';
 import { ApiResponse } from '../shared/interfaces/api-response.interface';
 
@@ -45,7 +44,6 @@ export class TwoFactorController extends BaseController {
   constructor(
     private readonly twoFactorService: TwoFactorService,
     private readonly authCoreService: AuthCoreService,
-    private readonly sessionService: SessionService,
   ) {
     super();
   }

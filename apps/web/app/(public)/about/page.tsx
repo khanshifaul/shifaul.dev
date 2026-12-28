@@ -141,6 +141,116 @@ const quotes = [
   "Systems run businesses; people run systems."
 ];
 
+type WorkHistoryEntry = {
+  role: string;
+  company: string;
+  type: string;
+  period: string;
+  points: string[];
+  website?: string;
+};
+
+const workHistory: WorkHistoryEntry[] = [
+  {
+    role: "Full Stack Engineer",
+    company: "Technoscheme Ltd.",
+    type: "Full-time",
+    period: "Dec'26 – Present",
+    website: "https://technoscheme.com/",
+    points: [
+      "Developing web, Android & desktop applications",
+      "Building NoQ App with Angular & ASP.NET"
+    ]
+  },
+  {
+    role: "Full Stack Web Developer",
+    company: "ExpressITbd",
+    type: "Full-time",
+    period: "Oct'25 – Apr'26",
+    website: "https://expressitbd.com/",
+    points: [
+      "Architected SaaS Platforms (CalQuick/PixlyOne)",
+      "Optimized production infrastructure & pipelines"
+    ]
+  },
+  {
+    role: "Frontend Developer",
+    company: "ExpressITbd",
+    type: "Full-time",
+    period: "Mar'25 – Oct'25",
+    website: "https://expressitbd.com/",
+    points: [
+      "Built responsive Next.js storefronts & dashboards",
+      "Integrated tracking & analytics (sGTM/GTM)"
+    ]
+  },
+  {
+    role: "Full Stack Web Developer",
+    company: "Rufaida EnterPrise",
+    type: "Contractual | Remote",
+    period: "May'25 – July'25",
+    website: "https://www.rufaidaenterprise.com/",
+    points: [
+      "Optimized WordPress production frontend & UI/UX"
+    ]
+  },
+  {
+    role: "Full Stack Web Developer",
+    company: "Fixtrack",
+    type: "Contractual | Remote",
+    period: "Dec'24 – Feb'25",
+    points: [
+      "Bakers Bay: Next.js & Prisma inventory system"
+    ]
+  },
+  {
+    role: "Full Stack Web Developer",
+    company: "MediGadget",
+    type: "Contractual | Remote",
+    period: "Jan'25 – Feb'25",
+    points: [
+      "E-commerce platform with GraphQL & AuthJS"
+    ]
+  },
+  {
+    role: "Freelance Virtual Assistant",
+    company: "UpWork",
+    type: "Self-Employed | Remote",
+    period: "2019 – 2021",
+    points: [
+      "Lead generation & Data mining for global clients",
+      "4.7/5 Rating | 95% Accuracy"
+    ]
+  },
+  {
+    role: "Computer Operator",
+    company: "Emon Computer, Dhaka",
+    type: "Full-time",
+    period: "Sep'24 – Feb'25",
+    points: [
+      "Graphic design & system troubleshooting"
+    ]
+  },
+  {
+    role: "Computer Operator",
+    company: "Hasan Computer & Studio",
+    type: "Full-time",
+    period: "2019 – 2023",
+    points: [
+      "Document processing & VAT/Tax applications"
+    ]
+  },
+  {
+    role: "Computer Operator",
+    company: "Progress Education Family",
+    type: "Full-time",
+    period: "Feb'22 – Aug'22",
+    points: [
+      "Exam processing & workflow digitization"
+    ]
+  }
+];
+
 const RobotChatBlob = () => {
   const [chatState, setChatState] = useState({
     text: "INIT_ROBOT.sh...",
@@ -451,92 +561,7 @@ export default function AboutPage() {
                 <div className="w-full">
                   <SectionHeader command="ls" filename="~/work_history" />
                   <div className="space-y-12 pl-8 border-l border-zinc-900">
-                    {[
-                      {
-                        role: "Full Stack Web Developer",
-                        company: "ExpressITbd",
-                        type: "Full-time",
-                        period: "Oct'25 – Apr'26",
-                        points: [
-                          "Architected SaaS Platforms (CalQuick/PixlyOne)",
-                          "Optimized production infrastructure & pipelines"
-                        ]
-                      },
-                      {
-                        role: "Frontend Developer",
-                        company: "ExpressITbd",
-                        type: "Full-time",
-                        period: "Mar'25 – Oct'25",
-                        points: [
-                          "Built responsive Next.js storefronts & dashboards",
-                          "Integrated tracking & analytics (sGTM/GTM)"
-                        ]
-                      },
-                      {
-                        role: "Full Stack Web Developer",
-                        company: "Rufaida EnterPrise",
-                        type: "Contractual | Remote",
-                        period: "May'25 – July'25",
-                        points: [
-                          "Optimized WordPress production frontend & UI/UX"
-                        ]
-                      },
-                      {
-                        role: "Full Stack Web Developer",
-                        company: "Fixtrack",
-                        type: "Contractual | Remote",
-                        period: "Dec'24 – Feb'25",
-                        points: [
-                          "Bakers Bay: Next.js & Prisma inventory system"
-                        ]
-                      },
-                      {
-                        role: "Full Stack Web Developer",
-                        company: "MediGadget",
-                        type: "Contractual | Remote",
-                        period: "Jan'25 – Feb'25",
-                        points: [
-                          "E-commerce platform with GraphQL & AuthJS"
-                        ]
-                      },
-                      {
-                        role: "Freelance Virtual Assistant",
-                        company: "UpWork",
-                        type: "Self-Employed | Remote",
-                        period: "2019 – 2021",
-                        points: [
-                          "Lead generation & Data mining for global clients",
-                          "4.7/5 Rating | 95% Accuracy"
-                        ]
-                      },
-                      {
-                        role: "Computer Operator",
-                        company: "Emon Computer, Dhaka",
-                        type: "Full-time",
-                        period: "Sep'24 – Feb'25",
-                        points: [
-                          "Graphic design & system troubleshooting"
-                        ]
-                      },
-                      {
-                        role: "Computer Operator",
-                        company: "Hasan Computer & Studio",
-                        type: "Full-time",
-                        period: "2019 – 2023",
-                        points: [
-                          "Document processing & VAT/Tax applications"
-                        ]
-                      },
-                      {
-                        role: "Computer Operator",
-                        company: "Progress Education Family",
-                        type: "Full-time",
-                        period: "Feb'22 – Aug'22",
-                        points: [
-                          "Exam processing & workflow digitization"
-                        ]
-                      }
-                    ].map((job, i) => (
+                    {workHistory.map((job, i) => (
                       <motion.div
                         key={i}
                         initial={{ opacity: 0, y: 10 }}
@@ -547,7 +572,22 @@ export default function AboutPage() {
                         <div className="absolute -left-10 top-2 w-4 h-4 bg-zinc-950 dark:bg-black border border-green-500/30 rounded-full" />
                         <div className="flex flex-col md:flex-row md:items-baseline gap-2 mb-2">
                           <span className="text-zinc-950 dark:text-white font-black text-sm md:text-lg uppercase tracking-tight">{job.role}</span>
-                          <span className="text-green-500 font-bold text-xs">@{job.company} [{job.type}]</span>
+                          <span className="text-green-500 font-bold text-xs">
+                            @
+                            {job.website ? (
+                              <Link
+                                href={job.website}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="underline decoration-green-500/30 underline-offset-4 decoration-dashed hover:text-green-400 hover:decoration-solid transition-colors"
+                              >
+                                {job.company}
+                              </Link>
+                            ) : (
+                              job.company
+                            )}{" "}
+                            [{job.type}]
+                          </span>
                           <span className="text-[9px] text-zinc-500 font-black ml-auto uppercase tracking-widest">{job.period}</span>
                         </div>
                         <ul className="grid gap-1 opacity-60">

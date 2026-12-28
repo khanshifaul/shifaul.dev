@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { FaTerminal } from "react-icons/fa6";
+import EngineerStickman from "@/components/home/EngineerStickman";
 import { getPublicBlogPosts, type BlogPost } from "@/lib/actions/blogApi";
 
 const Typewriter = ({ text, delay = 0 }: { text: string; delay?: number }) => {
@@ -178,6 +179,8 @@ export default function Home() {
 
   return (
     <div className="w-full font-mono text-zinc-600 dark:text-zinc-400">
+      <EngineerStickman />
+
       {/* HERO - unchanged */}
       <div className="relative min-h-[calc(100vh-theme(spacing.header-height))] w-full flex items-center justify-center overflow-hidden snap-start">
         <motion.section

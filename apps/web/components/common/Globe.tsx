@@ -221,32 +221,70 @@ export function Globe({
         const avatar = avatarImages[k];
 
         if (avatar && avatar.complete && avatar.naturalWidth > 0) {
-          const radius = Math.max(11, Math.min(16, R * 0.085));
+          const radius = Math.max(11, Math.min(15, R * 0.085));
+          const headY = py - radius * 2.15;
+          const inner = radius - 2.2;
+
+          // Map-marker ripple anchored at the location point.
           ctx.strokeStyle = accent;
           ctx.lineWidth = 1.5;
           ctx.globalAlpha = fade * (1 - ph) * 0.65;
           ctx.beginPath();
-          ctx.arc(px, py, radius + 3 + ph * 14, 0, Math.PI * 2);
+          ctx.ellipse(px, py, 4 + ph * 14, (4 + ph * 14) * 0.42, 0, 0, Math.PI * 2);
           ctx.stroke();
 
+          // Ground shadow under the pin tip.
+          ctx.globalAlpha = fade * 0.25;
+          ctx.fillStyle = dot;
+          ctx.beginPath();
+          ctx.ellipse(px, py + 1, radius * 0.8, radius * 0.3, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Teardrop map-marker body with pointed tip at the location.
+          ctx.save();
+          ctx.globalAlpha = fade;
+          ctx.fillStyle = accent;
+          ctx.shadowColor = "rgba(0,0,0,0.35)";
+          ctx.shadowBlur = 8;
+          ctx.shadowOffsetY = 2;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.bezierCurveTo(
+            px - radius * 0.43,
+            py - radius * 0.86,
+            px - radius,
+            headY + radius * 0.64,
+            px - radius,
+            headY,
+          );
+          ctx.arc(px, headY, radius, Math.PI, Math.PI * 2);
+          ctx.bezierCurveTo(
+            px + radius,
+            headY + radius * 0.64,
+            px + radius * 0.43,
+            py - radius * 0.86,
+            px,
+            py,
+          );
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // Circular avatar inside the marker head.
           ctx.save();
           ctx.globalAlpha = fade;
           ctx.beginPath();
-          ctx.arc(px, py, radius, 0, Math.PI * 2);
+          ctx.arc(px, headY, inner, 0, Math.PI * 2);
           ctx.clip();
+          ctx.fillStyle = surface;
+          ctx.fillRect(px - inner, headY - inner, inner * 2, inner * 2);
           const sw = Math.min(avatar.naturalWidth, avatar.naturalHeight);
           const sx = (avatar.naturalWidth - sw) / 2;
           const sy = (avatar.naturalHeight - sw) / 2;
-          ctx.drawImage(avatar, sx, sy, sw, sw, px - radius, py - radius, radius * 2, radius * 2);
+          ctx.drawImage(avatar, sx, sy, sw, sw, px - inner, headY - inner, inner * 2, inner * 2);
           ctx.restore();
 
-          ctx.globalAlpha = fade;
-          ctx.strokeStyle = accent;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(px, py, radius, 0, Math.PI * 2);
-          ctx.stroke();
-
+          // Name tag beside the marker head.
           if (name && z > 0.3) {
             ctx.save();
             ctx.globalAlpha = Math.min(1, (z - 0.3) * 4) * 0.95;
@@ -258,7 +296,7 @@ export function Globe({
             let bx = px + radius + 8;
             if (bx + bw > w - 4) bx = px - radius - 8 - bw;
             bx = Math.max(4, Math.min(bx, w - bw - 4));
-            const by = py - bh / 2;
+            const by = Math.max(4, Math.min(headY - bh / 2, h - bh - 4));
             ctx.fillStyle = surface;
             ctx.beginPath();
             if (typeof ctx.roundRect === "function") ctx.roundRect(bx, by, bw, bh, 12);
@@ -269,7 +307,7 @@ export function Globe({
             ctx.stroke();
             ctx.fillStyle = text;
             ctx.textBaseline = "middle";
-            ctx.fillText(name, bx + padX, py + 0.5);
+            ctx.fillText(name, bx + padX, by + bh / 2 + 0.5);
             ctx.restore();
           }
           return;

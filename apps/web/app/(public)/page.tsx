@@ -50,16 +50,16 @@ const audienceCards = [
     title: "Founders & Product Owners",
     need: "You have a product idea or an MVP that needs to become real.",
     outcome:
-      "I handle the full build — interface, backend, database, deployment — so you can launch with one engineer owning the whole stack.",
+      "I build the whole product from first screen to launch — fast, secure, and ready for real users, with one accountable engineer owning the outcome.",
     cta: "discuss_your_project.sh",
     href: siteConfig.links.contact,
   },
   {
     id: "teams",
     title: "Teams & Hiring Managers",
-    need: "You need a full-stack engineer who can pick up real work and ship.",
+    need: "You need an engineer who can pick up real work and ship.",
     outcome:
-      "I work across Next.js, NestJS, and TypeScript — building features, fixing issues, and handing over clean, production-ready code.",
+      "I ship features, fix what’s slow or brittle, and harden what’s already live — clean, secure, and built to stay fast as you grow.",
     cta: "see_my_work.sh",
     href: "/portfolio",
   },
@@ -68,7 +68,7 @@ const audienceCards = [
     title: "Agencies & Studios",
     need: "You need reliable overflow capacity for client delivery.",
     outcome:
-      "I plug into your workflow to ship Next.js/NestJS features, integrations, and fixes on deadline.",
+      "I plug into your workflow to deliver fast, secure builds, integrations, and fixes on deadline — without adding management overhead.",
     cta: "talk_scope.sh",
     href: siteConfig.links.contact,
   },
@@ -81,35 +81,35 @@ const services = [
     description: "From idea to a working product in production.",
     points: [
       "Product scoping and first-release plan",
-      "Full-stack build with Next.js + NestJS",
-      "Auth, data, and payment-ready foundations",
-      "Deployment and production handoff",
+      "End-to-end build from first screen to launch",
+      "Secure accounts, data, and payment-ready foundations",
+      "Performance and security checks before launch",
     ],
-    outcome: "Launch something real users can use.",
+    outcome: "Launch something fast, secure, and ready for real users.",
   },
   {
     name: "web-apps-dashboards",
     title: "Web Apps & Dashboards",
-    description: "Fast, maintainable interfaces for real workflows.",
+    description: "Fast, reliable interfaces for real workflows.",
     points: [
-      "Next.js App Router interfaces",
+      "Responsive web apps and dashboards that load quickly",
       "Admin panels, dashboards, and internal tools",
-      "API integration and data-driven UI",
-      "Responsive, accessible, SEO-ready pages",
+      "Connect the tools and data your team already uses",
+      "Accessible, search-friendly pages",
     ],
-    outcome: "A product interface your users can rely on.",
+    outcome: "A product interface your users trust — and your team can grow.",
   },
   {
-    name: "backend-apis-integrations",
-    title: "Backend, APIs & Integrations",
-    description: "The business logic behind your product, built to hold up.",
+    name: "data-integrations",
+    title: "Platform, Data & Integrations",
+    description: "The logic and data behind your product, built to hold up.",
     points: [
-      "NestJS APIs and service architecture",
-      "Database design and data modeling",
-      "Third-party integrations and webhooks",
-      "Background jobs and automation",
+      "Reliable business logic and service foundations",
+      "Clean data models built to scale",
+      "Connect payments, messaging, and third-party tools",
+      "Background processing and automation that keeps things moving",
     ],
-    outcome: "A backend that’s stable and easy to extend.",
+    outcome: "A secure foundation that’s stable and easy to extend.",
   },
   {
     name: "fixes-performance-shipping",
@@ -118,10 +118,10 @@ const services = [
     points: [
       "Bug investigation and root-cause fixes",
       "Performance and loading-speed improvements",
-      "Feature completion and cleanup",
-      "Deployment and release support",
+      "Security and reliability clean-up",
+      "Feature completion and release support",
     ],
-    outcome: "Fewer regressions, faster pages, shipped work.",
+    outcome: "Faster pages, tighter security, fewer regressions, shipped work.",
   },
 ];
 
@@ -130,25 +130,25 @@ const processSteps = [
     step: "01",
     command: "spec --tests",
     title: "Spec & Tests",
-    detail: "Define behavior, edge cases, and acceptance tests before code.",
+    detail: "Define expected behavior, edge cases, and acceptance tests before code.",
   },
   {
     step: "02",
     command: "tdd --ai",
     title: "Red » Green with AI",
-    detail: "Build in small slices. AI accelerates; tests prove correctness. CI gates every push.",
+    detail: "Build in small slices. AI accelerates; tests prove correctness before anything reaches users.",
   },
   {
     step: "03",
     command: "harden --secure",
     title: "Harden & Secure",
-    detail: "Check auth, validation, secrets, data integrity, performance, and observability.",
+    detail: "Security, privacy, data integrity, and performance are checked before release.",
   },
   {
     step: "04",
     command: "ship --future-safe",
     title: "Future-Safe Delivery",
-    detail: "Typed contracts, migrations, docs, and monitoring keep it safe to change.",
+    detail: "Clean handover, documentation, and monitoring keep the product safe to change.",
   },
 ];
 
@@ -194,7 +194,7 @@ export default function Home() {
                 <span className="w-2.5 h-2.5 rounded-full bg-zinc-300 dark:bg-zinc-800"></span>
                 <span className="w-2.5 h-2.5 rounded-full bg-zinc-300 dark:bg-zinc-800"></span>
               </div>
-              <span>guest@shifaul.dev: ~ (zsh)</span>
+              <span>guest@shifaul.dev: ~</span>
             </div>
 
             <div className="space-y-6">
@@ -230,7 +230,7 @@ export default function Home() {
                 <motion.span initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 2 }} className="text-zinc-600 dark:text-zinc-500 mt-3 block">
-                  {`Full-stack developer building production web applications end-to-end with Next.js, NestJS, and TypeScript. For founders shipping MVPs and teams that need a reliable engineer.`}
+                  {`Full-stack developer building fast, secure web applications end-to-end — from the first screen to launch. For founders shipping MVPs and teams that need a reliable engineer.`}
                 </motion.span>
               </motion.div>
 
@@ -280,7 +280,7 @@ export default function Home() {
             <SectionPrompt command="cat" path="./who-i-help.txt" />
             <p className="text-sm md:text-base text-zinc-600 dark:text-zinc-500 max-w-2xl mb-10 pl-7 md:pl-8">
               <span className="text-green-600 dark:text-green-500 font-bold mr-2">&gt;</span>
-              I build production web applications end-to-end — from interface to backend to deployment.
+              I build fast, secure web products end-to-end — from the first screen to a reliable launch.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -328,7 +328,7 @@ export default function Home() {
             <SectionPrompt command="cat" path="./services.txt" />
             <p className="text-sm md:text-base text-zinc-600 dark:text-zinc-500 max-w-2xl mb-10 pl-7 md:pl-8">
               <span className="text-green-600 dark:text-green-500 font-bold mr-2">&gt;</span>
-              Practical services for shipping, improving, and scaling web products.
+              Practical services for launching faster, improving performance, and keeping products secure.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -370,7 +370,7 @@ export default function Home() {
 
                     <div className="border-l-2 border-green-600/40 dark:border-green-500/30 pl-4">
                       <p className="text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed">
-                        <span className="text-green-600 dark:text-green-500 font-bold mr-2">→</span>
+                        <span className="text-green-600 dark:text-green-500 font-bold mr-2">»</span>
                         {service.outcome}
                       </p>
                     </div>
@@ -401,7 +401,7 @@ export default function Home() {
             <SectionPrompt command="cat" path="./process.log" />
             <p className="text-sm md:text-base text-zinc-600 dark:text-zinc-500 max-w-2xl mb-10 pl-7 md:pl-8">
               <span className="text-green-600 dark:text-green-500 font-bold mr-2">&gt;</span>
-              Test-driven, AI-accelerated, and safe to change.
+              Test-driven, AI-accelerated, and built to stay fast and secure.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -461,7 +461,7 @@ export default function Home() {
                 <SectionPrompt command="tail" path="./latest-writing.log" />
                 <p className="text-sm md:text-base text-zinc-600 dark:text-zinc-500 max-w-2xl pl-7 md:pl-8 -mt-2">
                   <span className="text-green-600 dark:text-green-500 font-bold mr-2">&gt;</span>
-                  Notes on building, debugging, and shipping.
+                  Notes on building faster, fixing issues, and shipping with confidence.
                 </p>
               </div>
               <Link
@@ -557,7 +557,7 @@ export default function Home() {
                   Have a product to ship?
                 </h3>
                 <p className="text-sm text-zinc-600 dark:text-zinc-500 leading-relaxed mb-6">
-                  Tell me what you’re building. I’ll help you scope it and ship the right first version.
+                  Tell me what you’re building. I’ll help you define the first version and launch it fast, secure, and ready for users.
                 </p>
                 <Link
                   href={siteConfig.links.contact}
@@ -584,7 +584,7 @@ export default function Home() {
                   Need a full-stack engineer?
                 </h3>
                 <p className="text-sm text-zinc-600 dark:text-zinc-500 leading-relaxed mb-6">
-                  See my work and experience, then reach out if there’s a fit.
+                  See my work, how I approach performance and security, then reach out if there’s a fit.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Link

@@ -37,6 +37,8 @@ export interface GlobeMarker {
   lng: number;
   /** Name drawn beside the marker and included in the accessible name */
   label?: string;
+  /** Optional avatar image URL; draws a circular pin photo with the label instead of a dot */
+  avatar?: string;
 }
 
 export interface GlobeArc {
@@ -47,7 +49,7 @@ export interface GlobeArc {
 }
 
 interface GlobeProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Highlighted points, as { lat, lng, label? } */
+  /** Highlighted points, as { lat, lng, label?, avatar? } */
   markers?: GlobeMarker[];
   /** Great-circle connections, as { from: [lat, lng], to: [lat, lng] } */
   arcs?: GlobeArc[];
@@ -113,6 +115,7 @@ export function Globe({
       if (isLand(lat, lng)) dots.push(...vec(lat, lng));
     }
     const pins = markers.map((m) => vec(m.lat, m.lng));
+    const avatarImages: (HTMLImageElement | null)[] = [];
     const S = 40;
     const paths = arcs.map(({ from, to }) => {
       const a = vec(...from);
@@ -132,16 +135,20 @@ export function Globe({
     let w = 0, h = 0, R = 0, raf = 0, last = 0;
     let inView = true, hover = false, focus = false;
     let drag: { x: number; y: number } | null = null;
-    let dot = "", accent = "", text = "", font = "";
+    let dot = "", accent = "", text = "", surface = "", font = "", nameFont = "";
 
     const resolve = () => {
       const cs = getComputedStyle(root);
-      canvas.style.color = dotColor;
-      dot = getComputedStyle(canvas).color;
-      canvas.style.color = accentColor;
-      accent = getComputedStyle(canvas).color;
+      const colorOf = (value: string) => {
+        canvas.style.color = value;
+        return getComputedStyle(canvas).color;
+      };
+      dot = colorOf(dotColor);
+      accent = colorOf(accentColor);
+      surface = colorOf("var(--card)");
       text = cs.color;
       font = `500 11px ${cs.fontFamily}`;
+      nameFont = `600 12px ${cs.fontFamily}`;
     };
 
     const draw = (t: number) => {
@@ -206,18 +213,79 @@ export function Globe({
         const [x, y, z] = proj(p[0], p[1], p[2]);
         if (z <= 0) return;
         const fade = Math.min(1, z * 4);
+        const marker = markers[k];
+        const name = marker.label;
+        const px = cx + x * R;
+        const py = cy - y * R;
+        const ph = reduced ? 0.4 : (t * 0.6 + k * 0.29) % 1;
+        const avatar = avatarImages[k];
+
+        if (avatar && avatar.complete && avatar.naturalWidth > 0) {
+          const radius = Math.max(11, Math.min(16, R * 0.085));
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 1.5;
+          ctx.globalAlpha = fade * (1 - ph) * 0.65;
+          ctx.beginPath();
+          ctx.arc(px, py, radius + 3 + ph * 14, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.save();
+          ctx.globalAlpha = fade;
+          ctx.beginPath();
+          ctx.arc(px, py, radius, 0, Math.PI * 2);
+          ctx.clip();
+          const sw = Math.min(avatar.naturalWidth, avatar.naturalHeight);
+          const sx = (avatar.naturalWidth - sw) / 2;
+          const sy = (avatar.naturalHeight - sw) / 2;
+          ctx.drawImage(avatar, sx, sy, sw, sw, px - radius, py - radius, radius * 2, radius * 2);
+          ctx.restore();
+
+          ctx.globalAlpha = fade;
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(px, py, radius, 0, Math.PI * 2);
+          ctx.stroke();
+
+          if (name && z > 0.3) {
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, (z - 0.3) * 4) * 0.95;
+            ctx.font = nameFont;
+            const tw = ctx.measureText(name).width;
+            const padX = 8;
+            const bh = 24;
+            const bw = Math.round(tw + padX * 2);
+            let bx = px + radius + 8;
+            if (bx + bw > w - 4) bx = px - radius - 8 - bw;
+            bx = Math.max(4, Math.min(bx, w - bw - 4));
+            const by = py - bh / 2;
+            ctx.fillStyle = surface;
+            ctx.beginPath();
+            if (typeof ctx.roundRect === "function") ctx.roundRect(bx, by, bw, bh, 12);
+            else ctx.rect(bx, by, bw, bh);
+            ctx.fill();
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.fillStyle = text;
+            ctx.textBaseline = "middle";
+            ctx.fillText(name, bx + padX, py + 0.5);
+            ctx.restore();
+          }
+          return;
+        }
+
         ctx.globalAlpha = fade;
         disc(x, y, 3);
         ctx.fill();
-        const ph = reduced ? 0.4 : (t * 0.6 + k * 0.29) % 1;
         ctx.globalAlpha = fade * (1 - ph) * 0.7;
         disc(x, y, 3 + ph * 11);
         ctx.stroke();
-        const name = markers[k].label;
         if (name && z > 0.3) {
+          ctx.font = font;
           ctx.globalAlpha = Math.min(1, (z - 0.3) * 4) * 0.85;
           ctx.fillStyle = text;
-          ctx.fillText(name, cx + x * R + 8, cy - y * R + 4);
+          ctx.fillText(name, px + 8, py + 4);
           ctx.fillStyle = accent;
         }
       });
@@ -245,6 +313,14 @@ export function Globe({
     const kick = () => {
       if (!raf) raf = requestAnimationFrame(frame);
     };
+
+    markers.forEach((marker, k) => {
+      if (!marker.avatar) return;
+      const img = new Image();
+      img.onload = kick;
+      img.src = marker.avatar;
+      avatarImages[k] = img;
+    });
 
     const resize = () => {
       const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -326,6 +402,9 @@ export function Globe({
 
     return () => {
       cancelAnimationFrame(raf);
+      for (const img of avatarImages) {
+        if (img) img.onload = null;
+      }
       for (const [n, f] of events) root.removeEventListener(n, f);
       document.removeEventListener("visibilitychange", kick);
       ro.disconnect();

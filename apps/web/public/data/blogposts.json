@@ -3,6 +3,46 @@
   "message": "Published blog posts retrieved successfully (LOCAL_VAULT_FALLBACK)",
   "data": [
     {
+      "id": "cm_ts_001",
+      "title": "Why switching stacks scared me - and why I'm amazed now",
+      "slug": "why-switching-stacks-scared-me-and-why-im-amazed-now",
+      "thumbnail": "/images/blog/new-stack-journey.png",
+      "content": "I built my comfort zone around JavaScript.\n\n**NestJS** on the backend, **Next.js** on the web, **Expo** for mobile — that was my world. I knew how to move, how to build, and how to ship.\n\nThen I landed a new job.\n\nAnd suddenly my stack was **Angular** and **C#/.NET**.\n\nHonestly? I was scared.\n\n## The fear was real\n\nSwitching stacks is not just about learning new syntax. It’s a different way of thinking.\n\nNew framework. New backend patterns. A codebase I had never touched. And business logic I didn’t understand yet — all of it landed at once. The first few days felt like standing in front of a system where everyone else knew the map and I was still trying to find the door.\n\nI wasn’t scared of hard work. Learning new things has never been the problem for me. The scary part was everything hitting at the same time.\n\n## AI made it 10x for me\n\nThis is the part I didn’t expect.\n\nI’ve always been a fast learner, but in a new stack, speed can disappear under confusion. AI gave that speed back to me.\n\nI still had to understand the business logic. There was no shortcut for that. But AI made the path a lot less overwhelming.\n\nWhenever Angular felt weird, C# confused me, or I hit an error I didn’t recognize, I could ask, learn, and keep moving instead of freezing. Instead of getting stuck for hours on one unfamiliar pattern, I could understand it, try it, and move to the next problem.\n\nIt didn’t do the thinking for me. It just removed a lot of the panic and let my learning speed actually show up in a new stack.\n\n## Syntax stopped being the scary part\n\nAfter a while, syntax wasn’t the big deal anymore.\n\nAI helped me translate ideas across stacks, so I didn’t have to panic over every Angular decorator or C# pattern. The real question became much simpler:\n\n*What is this feature supposed to do, and why?*\n\nOnce I understood that, the code started making sense.\n\n## Redesigning the frontend taught me the product\n\nOne of my biggest tasks was redesigning the frontend application.\n\nInstead of treating it as a blind UI rewrite, I used it as a way to learn the product. I even converted my own React UI library to Angular with the help of AI. That gave me something familiar to hold onto inside an unfamiliar framework.\n\nIt wasn’t just about saving time. It gave me confidence. I could bring a piece of my old world into the new one, then adapt it to the way Angular works.\n\nThen I went layer by layer — screen by screen, component by component, flow by flow.\n\nThat process did something important: it forced me to understand the business logic behind every piece of UI.\n\nA button wasn’t just a button.  \nA form wasn’t just a form.  \nEvery interaction was tied to a real workflow, a rule, or a user need.\n\nThe redesign became my map of the system.\n\n## I broke some conventions, and my senior had my back\n\nI messed up in the beginning too.\n\nI broke some conventions while trying to solve problems. I was moving forward, but not always in the way the codebase expected.\n\nThat’s where my senior helped me the most — not just by fixing my mistakes, but by showing me the right conventions and the reasoning behind them. Those corrections mattered. They taught me that fitting into a codebase is part of being useful to a team.\n\n## What amazes me now\n\nThe biggest thing this journey taught me is simple:\n\n**When I really understand the business logic, the impossible starts feeling possible.**\n\nStacks can change. Syntax can change. Frameworks can feel strange at first. But once the business logic is clear, I can find my way through.\n\nI walked into this new chapter scared of Angular and C#.NET.\n\nNow I’m honestly amazed by how far things went once it all started clicking — with clear thinking, steady learning, AI, and good mentorship.",
+      "reactions": 0,
+      "views": 0,
+      "authorId": "cmiw71udl0002u0pzwnpmencg",
+      "authorName": "Shifaul Islam",
+      "published": true,
+      "createdAt": "2026-12-29T00:00:00.000Z",
+      "updatedAt": "2026-12-29T00:00:00.000Z",
+      "tags": [
+        {
+          "id": "t-career",
+          "name": "Career"
+        },
+        {
+          "id": "t-angular",
+          "name": "Angular"
+        },
+        {
+          "id": "t-dotnet",
+          "name": ".NET"
+        },
+        {
+          "id": "t-ai",
+          "name": "AI"
+        },
+        {
+          "id": "t-learning",
+          "name": "Learning"
+        }
+      ],
+      "_count": {
+        "tags": 5
+      },
+      "excerpt": "I’ve always been a fast learner, but jumping from Node.js to Angular + C#.NET at a new company scared me. AI made it 10x easier — and understanding the business logic changed everything."
+    },
+    {
       "id": "cm_md_001",
       "title": "I Turned an Old Android Phone Into a One-Tap Control Deck for My Linux + Windows Desk (Part 1): The Setup",
       "slug": "turn-an-old-android-phone-into-a-control-deck-for-a-linux-windows-desk",

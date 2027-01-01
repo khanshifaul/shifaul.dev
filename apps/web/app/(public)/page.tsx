@@ -1,8 +1,9 @@
 "use client";
 import { siteConfig } from "@/config/site.config";
 import { motion } from "motion/react";
+import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { FaTerminal } from "react-icons/fa6";
 import { getPublicBlogPosts, type BlogPost } from "@/lib/actions/blogApi";
@@ -152,8 +153,44 @@ const processSteps = [
   },
 ];
 
+const boardLines = [
+  "Web, mobile, desktop, AI. The whole thing.",
+  "From first screen to production.",
+  "Yes, the scary parts too.",
+];
+
 export default function Home() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
+  const [showBoard, setShowBoard] = useState(false);
+  const [boardLine, setBoardLine] = useState(0);
+  const boardOpen = useRef(false);
+  const [showPhoto, setShowPhoto] = useState(false);
+  const photoOpen = useRef(false);
+
+  const revealBoard = () => {
+    if (boardOpen.current) return;
+    boardOpen.current = true;
+    setShowBoard(true);
+  };
+
+  const hideBoard = () => {
+    if (!boardOpen.current) return;
+    boardOpen.current = false;
+    setShowBoard(false);
+    setBoardLine((i) => (i + 1) % boardLines.length);
+  };
+
+  const revealPhoto = () => {
+    if (photoOpen.current) return;
+    photoOpen.current = true;
+    setShowPhoto(true);
+  };
+
+  const hidePhoto = () => {
+    if (!photoOpen.current) return;
+    photoOpen.current = false;
+    setShowPhoto(false);
+  };
 
   useEffect(() => {
     let active = true;
@@ -178,8 +215,8 @@ export default function Home() {
 
   return (
     <div className="w-full font-mono text-zinc-600 dark:text-zinc-400">
-      {/* HERO - unchanged */}
-      <div className="relative min-h-[calc(100vh-theme(spacing.header-height))] w-full flex items-center justify-center overflow-hidden snap-start">
+      {/* HERO */}
+      <div className="relative min-h-[calc(100vh-theme(spacing.header-height))] w-full flex items-center justify-center overflow-x-clip snap-start">
         <motion.section
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -213,8 +250,64 @@ export default function Home() {
               >
                 <h1 className="text-2xl md:text-4xl font-bold leading-tight">
                   <span className="text-zinc-500">{"> "}</span>
-                  <span className="text-zinc-950 dark:text-white">
-                    Shifaul Islam
+                  <span className="relative inline-block">
+                    <button
+                      type="button"
+                      aria-label="Show photo of Shifaul"
+                      aria-describedby="hero-photo"
+                      className="cursor-help appearance-none border-0 bg-transparent p-0 text-left align-baseline text-inherit [font:inherit] [letter-spacing:inherit] [line-height:inherit] text-zinc-950 underline decoration-dashed decoration-green-500/30 underline-offset-4 outline-none focus-visible:ring-1 focus-visible:ring-green-500/60 dark:text-white"
+                      onMouseEnter={revealPhoto}
+                      onMouseLeave={hidePhoto}
+                      onFocus={revealPhoto}
+                      onBlur={hidePhoto}
+                      onClick={() => (photoOpen.current ? hidePhoto() : revealPhoto())}
+                    >
+                      Shifaul Islam
+                    </button>
+                    <span
+                      id="hero-photo"
+                      aria-hidden={!showPhoto}
+                      className={`absolute left-0 top-full z-20 mt-3 block w-44 overflow-hidden border border-green-500/30 bg-zinc-950/95 p-2 shadow-[0_0_30px_rgba(34,197,94,0.08)] backdrop-blur-sm transition-all duration-200 dark:bg-black/95 sm:w-52 ${showPhoto ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0"}`}
+                    >
+                      <span className="relative block overflow-hidden">
+                        <Image
+                          src="/images/shifaul-1.png"
+                          alt="Shifaul Islam"
+                          width={363}
+                          height={363}
+                          className="block h-auto w-full grayscale contrast-110"
+                          priority
+                        />
+                        <span aria-hidden="true" className="pointer-events-none absolute inset-0 grid grid-cols-8 grid-rows-8">
+                          {Array.from({ length: 64 }).map((_, i) => {
+                            const col = i % 8;
+                            const row = Math.floor(i / 8);
+                            const delay = 250 + (col + row) * 45;
+                            return (
+                              <span
+                                key={i}
+                                className="block"
+                                style={{
+                                  backgroundImage: "url(/images/shifaul-0.png)",
+                                  backgroundSize: "800% 800%",
+                                  backgroundPosition: `${(col / 7) * 100}% ${(row / 7) * 100}%`,
+                                  filter: "grayscale(1) contrast(1.1)",
+                                  opacity: showPhoto ? 0 : 1,
+                                  transform: showPhoto ? "scale(0.45)" : "scale(1)",
+                                  transition: showPhoto
+                                    ? "opacity 600ms ease, transform 600ms ease"
+                                    : "none",
+                                  transitionDelay: showPhoto ? `${delay}ms` : "0ms",
+                                }}
+                              />
+                            );
+                          })}
+                        </span>
+                      </span>
+                      <span className="mt-2 block text-[10px] font-bold tracking-[0.2em] text-green-500/80">
+                        $ whoami --photo
+                      </span>
+                    </span>
                   </span>
                   <span className="text-green-500 animate-pulse">_</span>
                 </h1>
@@ -230,7 +323,33 @@ export default function Home() {
                 <motion.span initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 2 }} className="text-zinc-600 dark:text-zinc-500 mt-3 block">
-                  {`Full-stack developer building fast, secure web applications end-to-end — from the first screen to launch. For founders shipping MVPs and teams that need a reliable engineer.`}
+                  Full-stack developer building fast, secure{" "}
+                  <s className="decoration-zinc-400/80 dark:decoration-zinc-600 decoration-2">websites</s>{" "}
+                  <span className="relative inline-block">
+                    <button
+                      type="button"
+                      aria-describedby="ship-note"
+                      className="cursor-help appearance-none border-0 bg-transparent p-0 text-left align-baseline [font:inherit] [letter-spacing:inherit] [line-height:inherit] text-zinc-800 underline decoration-dashed decoration-green-500/40 underline-offset-[4px] outline-none focus-visible:ring-1 focus-visible:ring-green-500/60 dark:text-zinc-300"
+                      onMouseEnter={revealBoard}
+                      onMouseLeave={hideBoard}
+                      onFocus={revealBoard}
+                      onBlur={hideBoard}
+                      onClick={() => (boardOpen.current ? hideBoard() : revealBoard())}
+                    >
+                      digital products
+                    </button>
+                    <output
+                      id="ship-note"
+                      aria-hidden={!showBoard}
+                      className={`absolute left-0 top-full z-20 mt-3 block w-[min(18rem,calc(100vw-3rem))] border border-green-500/30 bg-zinc-950/95 p-4 text-left text-sm font-normal leading-relaxed tracking-normal shadow-[0_0_30px_rgba(34,197,94,0.08)] backdrop-blur-sm transition-all duration-150 dark:bg-black/95 ${showBoard ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0"}`}
+                    >
+                      <span className="mb-2 block text-[10px] font-bold tracking-[0.2em] text-green-500/80">
+                        $ scope --all
+                      </span>
+                      <span className="block text-zinc-300">{boardLines[boardLine]}</span>
+                    </output>
+                  </span>{" "}
+                  end-to-end — web, mobile, desktop &amp; AI. For founders shipping MVPs and teams that need a reliable engineer.
                 </motion.span>
               </motion.div>
 
@@ -490,11 +609,13 @@ export default function Home() {
                       className="group block h-full border border-zinc-200 dark:border-zinc-800 bg-zinc-100/40 dark:bg-black/40 backdrop-blur-sm rounded-sm overflow-hidden hover:border-green-500/40 transition-colors"
                     >
                       {post.thumbnail && (
-                        <div className="aspect-[16/9] overflow-hidden border-b border-zinc-200 dark:border-zinc-800">
-                          <img
+                        <div className="relative aspect-[16/9] overflow-hidden border-b border-zinc-200 dark:border-zinc-800">
+                          <Image
                             src={post.thumbnail}
                             alt={post.title}
-                            className="w-full h-full object-cover grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500"
+                            fill
+                            sizes="(max-width: 768px) 100vw, 33vw"
+                            className="object-cover grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500"
                           />
                         </div>
                       )}
